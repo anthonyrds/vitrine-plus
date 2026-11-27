@@ -17,7 +17,7 @@ export default function BlackFridayBanner({ variant = "solutions" }: Props) {
         <span className="mx-4 text-white/40">·</span>
         <span className="font-extrabold text-[#d8b873]">−40 %</span>
         <span className="mx-4 text-white/40">·</span>
-        <span className="text-white">Sur toutes nos solutions</span>
+        <span className="text-white">Sur START, GROW et SCALE</span>
         <span className="mx-4 text-white/40">·</span>
         <span className="text-white/70">Du 19 au 30 novembre 2026</span>
       </>

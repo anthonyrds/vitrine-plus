@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 
 import Layout from "./components/Layout";
 import AdminDashboard from "./pages/AdminDashboard";
+import { ShopHome, ShopProduct, ShopCart, ShopCheckout, GiftCards, ShopTerms, ShopTracking } from "./pages/Shop";
 
 import Home from "./pages/Home";
 import GrandPlus from "./pages/GrandPlus";
@@ -45,6 +46,13 @@ export default function App() {
         ========================================================= */}
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
+          <Route path="/boutique" element={<ShopHome />} />
+          <Route path="/boutique/:slug" element={<ShopProduct />} />
+          <Route path="/panier" element={<ShopCart />} />
+          <Route path="/commande" element={<ShopCheckout />} />
+          <Route path="/bons-cadeaux" element={<GiftCards />} />
+          <Route path="/suivi-commande" element={<ShopTracking />} />
+          <Route path="/conditions-generales-de-vente" element={<ShopTerms />} />
 
           <Route path="/services" element={<Services />} />
           <Route path="/services/web" element={<Web />} />

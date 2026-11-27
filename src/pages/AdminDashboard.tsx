@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import AdminCommerce from "../admin/AdminCommerce";
 
 import {
   Activity,
@@ -18,6 +19,7 @@ import {
   Phone,
   Plus,
   Search,
+  ShoppingBag,
   Target,
   TrendingUp,
   Users,
@@ -553,6 +555,11 @@ export default function AdminDashboard() {
       Gift,
     ],
     [
+      "commerce",
+      "Boutique",
+      ShoppingBag,
+    ],
+    [
       "stats",
       "Statistiques",
       BarChart3,
@@ -695,7 +702,9 @@ export default function AdminDashboard() {
                           : section ===
                               "pipeline"
                             ? "Pipeline commercial"
-                            : "Prospects"}
+                            : section === "commerce"
+                              ? "Boutique e-commerce"
+                              : "Prospects"}
                 </div>
               </div>
             </div>
@@ -807,6 +816,8 @@ export default function AdminDashboard() {
               data={data}
               onOpen={setSelected}
             />
+          ) : section === "commerce" ? (
+            <AdminCommerce />
           ) : (
             <Stats data={data} />
           )}

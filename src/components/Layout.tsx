@@ -5,6 +5,7 @@ import Logo from "./Logo";
 import { useOctobreRoseActive } from "../lib/seasonalPromo";
 
 const nav: [string, string][] = [
+  ["/boutique", "Boutique"],
   ["/creation-site-internet", "Création de site"],
   ["/services", "Services"],
   ["/le-grand-plus", "Le Grand +"],
@@ -206,6 +207,15 @@ export default function Layout() {
             </p>
 
             <div className="mt-5 grid gap-3 text-sm font-semibold text-black/60">
+              <Link to="/boutique">
+                Boutique Vitrine+
+              </Link>
+              <Link to="/bons-cadeaux">
+                Bons cadeaux
+              </Link>
+              <Link to="/suivi-commande">
+                Suivre ma commande
+              </Link>
               <Link to="/creation-site-internet">
                 Création de site internet
               </Link>
@@ -259,6 +269,12 @@ export default function Layout() {
                 Nous contacter
               </Link>
 
+              <Link to="/boutique">
+                Boutique
+              </Link>
+              <Link to="/conditions-generales-de-vente">
+                Conditions générales de vente
+              </Link>
               <Link to="/mentions-legales">
                 Mentions légales
               </Link>
