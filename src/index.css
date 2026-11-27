@@ -143,3 +143,20 @@ button:disabled {
 .animate-black-friday-marquee {
   animation: black-friday-marquee 24s linear infinite;
 }
+
+/* Boutons d'action de la boutique : alignés sur le composant Button du site. */
+.vp-primary-button {
+  color: #fff !important;
+  transition: background-color .3s ease, color .3s ease, transform .3s ease;
+}
+.vp-primary-button:hover:not(:disabled) {
+  background-color: #c8a45d !important;
+  color: #080808 !important;
+}
+button[class*="bg-black"], a[class*="bg-black"], button[class*="bg-[#080808]"], a[class*="bg-[#080808]"] {
+  color: #fff !important;
+}
+button[class*="bg-black"]:hover:not(:disabled), a[class*="bg-black"]:hover, button[class*="bg-[#080808]"]:hover:not(:disabled), a[class*="bg-[#080808]"]:hover {
+  background-color: #c8a45d !important;
+  color: #080808 !important;
+}

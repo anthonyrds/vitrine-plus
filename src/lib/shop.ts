@@ -8,10 +8,10 @@ export type ShopProduct = {
 };
 export type ShopOrder = {
   id: string; reference: string; created_at: string; status: string; payment_status: string;
-  customer: { name: string; email: string; phone: string; company?: string };
-  delivery: { method: string; address: string; postal_code: string; city: string; country: string; relay?: string };
+  customer: { name: string; email: string; phone: string; company?: string; address?: string; address2?: string; postal_code?: string; city?: string; country?: string };
+  delivery: { method: string; address: string; address2?: string; postal_code: string; city: string; country: string; relay?: string };
   items: { product_id: string; name: string; sku: string; unit_price: number; quantity: number }[];
-  subtotal: number; shipping: number | null; total: number | null; note?: string;
+  subtotal: number; shipping: number | null; total: number | null; note?: string; tracking?: string; tracking_url?: string; confirmation_email_sent?: boolean; confirmation_email_message?: string; confirmation_email_at?: string | null; last_customer_email_sent?: boolean | null; last_customer_email_error?: string;
 };
 export type ShopSettings = {
   store_name: string; contact_email: string; bank_name: string; bank_iban: string;
