@@ -26,12 +26,12 @@ function useStoreData() {
 }
 function ProductCard({ product, add }: { product: ShopProduct; add: (p: ShopProduct) => void }) {
   return <article className="group overflow-hidden rounded-[1.5rem] border border-black/10 bg-white">
-    <Link to={`/boutique/${product.slug}`} className="block aspect-[4/3] overflow-hidden bg-[#f4f3ef]">
+    <Link to={`/boutique/${encodeURIComponent(product.slug)}`} className="block aspect-[4/3] overflow-hidden bg-[#f4f3ef]">
       {product.image_url ? <img src={product.image_url} alt={product.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center text-black/20"><ShoppingBag size={46}/></div>}
     </Link>
     <div className="p-5">
       <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#9a773d]">{categories.find(c=>c.id===product.category)?.name}</p>
-      <Link to={`/boutique/${product.slug}`} className="mt-2 block text-lg font-extrabold tracking-tight">{product.name}</Link>
+      <Link to={`/boutique/${encodeURIComponent(product.slug)}`} className="mt-2 block text-lg font-extrabold tracking-tight">{product.name}</Link>
       <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-6 text-black/50">{product.short_description}</p>
       <div className="mt-5 flex items-center justify-between gap-3">
         <span className="text-lg font-black">{euro(product.price)}</span>
@@ -63,12 +63,51 @@ export function ShopHome() {
   </div>;
 }
 export function ShopProduct() {
-  const { slug }=useParams(); const {products,loading}=useStoreData(); const [cart,setCart]=useState<CartLine[]>(readCart);
-  const product=products.find(p=>p.slug===slug && p.status==="published");
-  const add=()=>{if(!product)return; const next=[...cart];const line=next.find(x=>x.product.id===product.id);if(line)line.quantity++;else next.push({product,quantity:1});setCart(next);saveCart(next);};
-  if(loading)return <div className="pt-40 text-center">Chargement…</div>;
-  if(!product)return <div className="mx-auto max-w-3xl px-6 py-40 text-center"><h1 className="text-3xl font-black">Produit introuvable</h1><Link className="mt-5 inline-block underline" to="/boutique">Retour à la boutique</Link></div>;
-  return <div className="mx-auto grid max-w-6xl gap-10 px-6 pb-24 pt-36 md:grid-cols-2"><div className="flex aspect-square items-center justify-center overflow-hidden rounded-[2rem] bg-[#f4f3ef]">{product.image_url?<img src={product.image_url} alt={product.name} className="h-full w-full object-cover"/>:<ShoppingBag size={70} className="text-black/20"/>}</div><div className="py-4"><Link to="/boutique" className="inline-flex items-center gap-2 text-sm text-black/50"><ArrowLeft size={15}/> Boutique</Link><p className="mt-10 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#9a773d]">{categories.find(c=>c.id===product.category)?.name}</p><h1 className="display mt-3 text-4xl font-black">{product.name}</h1><p className="mt-5 text-2xl font-black">{euro(product.price)}</p><p className="mt-6 whitespace-pre-line text-sm leading-7 text-black/60">{product.description || product.short_description}</p><p className="mt-6 rounded-xl bg-[#f7f6f2] p-4 text-xs leading-6 text-black/55">Produit proposé à la commande. La disponibilité, les frais et le délai de livraison sont confirmés avant validation définitive.</p><button onClick={add} className="mt-6 w-full rounded-full bg-[#080808] px-6 py-4 text-sm font-extrabold text-white hover:bg-[#c8a45d] hover:text-black">Ajouter au panier</button><Link to="/panier" className="mt-3 block text-center text-sm font-bold underline">Voir le panier ({cart.reduce((n,x)=>n+x.quantity,0)})</Link></div></div>;
+  const { slug } = useParams();
+  const [product, setProduct] = useState<ShopProduct | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [cart, setCart] = useState<CartLine[]>(readCart);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setLoadError("");
+    if (!slug) { setProduct(null); setLoading(false); return; }
+    shopApi<{ product: ShopProduct }>(undefined, `action=product_detail&slug=${encodeURIComponent(slug)}`)
+      .then((data) => { if (active) setProduct(data.product); })
+      .catch((error) => { if (active) { setProduct(null); setLoadError(error instanceof Error ? error.message : "Impossible de charger ce produit."); } })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [slug]);
+
+  const add = () => {
+    if (!product) return;
+    const next = [...cart];
+    const line = next.find((item) => item.product.id === product.id);
+    if (line) line.quantity += 1;
+    else next.push({ product, quantity: 1 });
+    setCart(next);
+    saveCart(next);
+  };
+
+  if (loading) return <div className="pt-40 text-center">Chargement de la fiche produit…</div>;
+  if (!product) return <div className="mx-auto max-w-3xl px-6 py-40 text-center"><h1 className="text-3xl font-black">Produit introuvable</h1><p className="mt-3 text-sm text-black/50">{loadError || "Ce produit n’existe pas ou n’est plus publié."}</p><Link className="mt-5 inline-block underline" to="/boutique">Retour à la boutique</Link></div>;
+
+  return <div className="mx-auto grid max-w-6xl gap-10 px-6 pb-24 pt-36 md:grid-cols-2">
+    <div className="flex aspect-square items-center justify-center overflow-hidden rounded-[2rem] bg-[#f4f3ef]">{product.image_url ? <img src={product.image_url} alt={product.name} className="h-full w-full object-cover"/> : <ShoppingBag size={70} className="text-black/20"/>}</div>
+    <div className="py-4"><Link to="/boutique" className="inline-flex items-center gap-2 text-sm text-black/50"><ArrowLeft size={15}/> Boutique</Link>
+      <p className="mt-10 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#9a773d]">{categories.find((category) => category.id === product.category)?.name}</p>
+      <h1 className="display mt-3 text-4xl font-black">{product.name}</h1>
+      {product.sku && <p className="mt-2 text-xs text-black/40">Référence : {product.sku}</p>}
+      <p className="mt-5 text-2xl font-black">{euro(product.price)}</p>
+      {product.short_description && <p className="mt-5 text-base font-semibold leading-7">{product.short_description}</p>}
+      {product.description && <p className="mt-4 whitespace-pre-line text-sm leading-7 text-black/60">{product.description}</p>}
+      <p className="mt-6 rounded-xl bg-[#f7f6f2] p-4 text-xs leading-6 text-black/55">{product.stock_status === "available" ? "Produit indiqué comme disponible." : product.stock_status === "unavailable" ? "Produit actuellement indisponible. Contacte Vitrine+ pour plus d’informations." : "Produit proposé à la commande. La disponibilité, les frais et le délai de livraison sont confirmés avant validation définitive."}</p>
+      <button disabled={product.stock_status === "unavailable"} onClick={add} className="mt-6 w-full rounded-full bg-[#080808] px-6 py-4 text-sm font-extrabold text-white hover:bg-[#c8a45d] hover:text-black disabled:cursor-not-allowed disabled:opacity-40">{product.stock_status === "unavailable" ? "Indisponible" : "Ajouter au panier"}</button>
+      <Link to="/panier" className="mt-3 block text-center text-sm font-bold underline">Voir le panier ({cart.reduce((n, item) => n + item.quantity, 0)})</Link>
+    </div>
+  </div>;
 }
 export function ShopCart() {
   const [cart,setCart]=useState<CartLine[]>(readCart); const update=(next:CartLine[])=>{setCart(next);saveCart(next);};
@@ -103,7 +142,7 @@ export function ShopTracking() {
 export function ShopTerms() {
  return <div className="mx-auto max-w-4xl px-6 pb-24 pt-36"><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#9a773d]">Informations contractuelles</p><h1 className="display mt-3 text-4xl font-black">Conditions générales de vente</h1><p className="mt-4 rounded-2xl bg-[#fbf8f0] p-5 text-sm leading-6 text-black/65">Projet de CGV à compléter et à faire valider avant toute ouverture commerciale. Les coordonnées légales du vendeur, les frais et délais de livraison, les garanties applicables et les modalités de médiation doivent être renseignés.</p>
  {[
- ["1. Identité du vendeur","La boutique est exploitée par Vitrine+. Voir les coordonnées dans les mentions légales."],
+ ["1. Identité du vendeur","La boutique est exploitée par Vitrine+. Raison sociale, statut juridique, adresse du siège, numéro SIREN/SIRET, coordonnées de contact et numéro de TVA le cas échéant : à compléter dans les mentions légales."],
  ["2. Champ d’application","Les présentes conditions encadrent les demandes et ventes de produits proposés sur la boutique Vitrine+, à destination des consommateurs et des professionnels en France. Les conditions particulières acceptées lors de la commande prévalent pour les éléments qu’elles précisent."],
  ["3. Produits et disponibilité","Les fiches produits décrivent les caractéristiques essentielles connues. Les produits sont approvisionnés à la commande, sans stock permanent annoncé. Toute commande est soumise à confirmation de disponibilité, de prix final et de délai avant acceptation définitive."],
  ["4. Prix et commande","Les prix affichés sont indiqués en euros. Les frais de livraison peuvent dépendre du produit, de l’adresse et du mode de livraison ; ils sont communiqués avant validation définitive. L’envoi du formulaire constitue une demande de commande et non une confirmation de vente."],
@@ -111,8 +150,8 @@ export function ShopTerms() {
  ["6. Livraison","La livraison est proposée en France métropolitaine, à domicile ou en point relais selon l’éligibilité du produit et du transporteur. Le délai estimatif, le transporteur, les frais et les modalités sont confirmés avant conclusion de la vente. Les délais légaux applicables restent réservés."],
  ["7. Rétractation et retours","Pour les consommateurs, le droit légal de rétractation de 14 jours s’applique aux ventes à distance lorsque la loi le prévoit, sous réserve des exceptions légales. Les modalités d’exercice, l’adresse de retour et les éventuels frais de retour doivent être communiqués sur le support de vente. Les garanties légales de conformité et contre les vices cachés restent applicables."],
  ["8. Bons cadeaux numériques","Les bons cadeaux ont une validité de 6 mois à compter de leur émission et un montant minimum de 25 €. Ils sont délivrés sous format numérique après validation du paiement. Les conditions d’utilisation, le solde, le fractionnement et le régime de rétractation doivent être précisés dans la version finale des CGV."],
- ["9. Réclamations et médiation","Toute réclamation peut être adressée à contact@vitrineplus.fr. Les coordonnées du médiateur de la consommation compétent ..............."],
- ["10. Données personnelles","Les données collectées sont utilisées pour traiter les demandes, commandes, livraisons, paiements et réclamations. La politique de confidentialité détaille les bases légales, durées de conservation, destinataires, droits des personnes et modalités de contact."],
+ ["9. Réclamations et médiation","Toute réclamation peut être adressée à contact@vitrineplus.fr. Les coordonnées du médiateur de la consommation compétent doivent être ajoutées avant toute vente à des consommateurs."],
+ ["10. Données personnelles","Les données collectées sont utilisées pour traiter les demandes, commandes, livraisons, paiements et réclamations. La politique de confidentialité doit détailler les bases légales, durées de conservation, destinataires, droits des personnes et modalités de contact."],
  ["11. Droit applicable","Les présentes conditions sont soumises au droit français, sans priver le consommateur des dispositions impératives qui lui sont applicables."]
  ].map(([h,t])=><section key={h} className="mt-8"><h2 className="text-lg font-extrabold">{h}</h2><p className="mt-2 text-sm leading-7 text-black/60">{t}</p></section>)}
  </div>;

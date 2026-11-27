@@ -33,7 +33,7 @@ button,
 input,
 textarea,
 select {
-  font: inherit;
+  font-family: inherit;
 }
 
 a {
@@ -65,8 +65,7 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
-a,
-button {
+a {
   color: inherit;
 }
 

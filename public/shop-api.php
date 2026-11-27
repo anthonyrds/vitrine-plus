@@ -53,11 +53,94 @@ function save_shop(array $data): void {
 }
 function make_ref(string $prefix): string { return $prefix.'-'.strtoupper(bin2hex(random_bytes(4))); }
 function valid_email(string $email): bool { return (bool)filter_var($email,FILTER_VALIDATE_EMAIL); }
+function smtp_read($socket): string {
+  $response='';
+  while (!feof($socket)) {
+    $line=fgets($socket,515);
+    if ($line===false) break;
+    $response.=$line;
+    if (strlen($line)>=4 && $line[3]===' ') break;
+  }
+  return $response;
+}
+function smtp_command($socket,string $command,int $expected): array {
+  if (fwrite($socket,$command."\r\n")===false) return [false,'Écriture SMTP impossible.'];
+  $response=smtp_read($socket);
+  $code=(int)substr(trim($response),0,3);
+  return [$code===$expected,trim($response)];
+}
+function smtp_send_html(string $to,string $subject,string $html,array $config): array {
+  $host=trim((string)($config['smtp_host']??''));
+  $port=(int)($config['smtp_port']??465);
+  $username=trim((string)($config['smtp_username']??''));
+  $password=(string)($config['smtp_password']??'');
+  $from=trim((string)($config['from_email']??$username));
+  $fromName=(string)($config['from_name']??'Vitrine+');
+  if ($host==='' || $username==='' || $password==='' || !valid_email($from) || !valid_email($to)) return [false,'Configuration SMTP incomplète ou adresse e-mail invalide.'];
+  $errno=0; $errstr='';
+  $target=$port===465?'ssl://'.$host:$host;
+  $socket=@stream_socket_client($target.':'.$port,$errno,$errstr,15,STREAM_CLIENT_CONNECT);
+  if (!$socket) return [false,'Connexion SMTP impossible ('.$errno.'). Vérifie l’hôte, le port et les accès SMTP IONOS.'];
+  stream_set_timeout($socket,15);
+  $greeting=smtp_read($socket);
+  if ((int)substr(trim($greeting),0,3)!==220) { fclose($socket); return [false,'Le serveur SMTP a refusé la connexion.']; }
+  [$ok,$detail]=smtp_command($socket,'EHLO vitrineplus.fr',250);
+  if (!$ok) { fclose($socket); return [false,'Réponse EHLO invalide : '.$detail]; }
+  if ($port===587) {
+    [$ok,$detail]=smtp_command($socket,'STARTTLS',220);
+    if (!$ok || !@stream_socket_enable_crypto($socket,true,STREAM_CRYPTO_METHOD_TLS_CLIENT)) { fclose($socket); return [false,'Impossible d’établir le chiffrement TLS SMTP.']; }
+    [$ok,$detail]=smtp_command($socket,'EHLO vitrineplus.fr',250);
+    if (!$ok) { fclose($socket); return [false,'Nouvelle négociation EHLO impossible.']; }
+  }
+  [$ok,$detail]=smtp_command($socket,'AUTH LOGIN',334);
+  if ($ok) [$ok,$detail]=smtp_command($socket,base64_encode($username),334);
+  if ($ok) [$ok,$detail]=smtp_command($socket,base64_encode($password),235);
+  if (!$ok) { fclose($socket); return [false,'Authentification SMTP refusée. Vérifie l’identifiant et le mot de passe de la boîte IONOS.']; }
+  [$ok,$detail]=smtp_command($socket,'MAIL FROM:<'.$from.'>',250);
+  if ($ok) [$ok,$detail]=smtp_command($socket,'RCPT TO:<'.$to.'>',250);
+  if ($ok) [$ok,$detail]=smtp_command($socket,'DATA',354);
+  if (!$ok) { fclose($socket); return [false,'Le serveur SMTP a refusé le destinataire ou le message : '.$detail]; }
+  $encodedSubject='=?UTF-8?B?'.base64_encode($subject).'?=';
+  $encodedName='=?UTF-8?B?'.base64_encode($fromName).'?=';
+  $headers=[
+    'Date: '.date(DATE_RFC2822),
+    'From: '.$encodedName.' <'.$from.'>',
+    'To: <'.$to.'>',
+    'Subject: '.$encodedSubject,
+    'MIME-Version: 1.0',
+    'Content-Type: text/html; charset=UTF-8',
+    'Content-Transfer-Encoding: 8bit',
+  ];
+  $message=implode("\r\n",$headers)."\r\n\r\n".str_replace(["\r\n","\r","\n"],"\r\n",$html);
+  $message=preg_replace('/\r\n\./',"\r\n..",$message)??$message;
+  if (fwrite($socket,$message."\r\n.\r\n")===false) { fclose($socket); return [false,'Échec de transmission du message au serveur SMTP.']; }
+  $response=smtp_read($socket);
+  $accepted=(int)substr(trim($response),0,3)===250;
+  smtp_command($socket,'QUIT',221);
+  fclose($socket);
+  return $accepted?[true,'Le serveur SMTP a accepté le message.']:[false,'Le serveur SMTP a refusé le message : '.trim($response)];
+}
+function slugify_product(string $value): string {
+  $value=trim($value);
+  if (function_exists('iconv')) { $converted=@iconv('UTF-8','ASCII//TRANSLIT//IGNORE',$value); if ($converted!==false) $value=$converted; }
+  $value=strtolower($value);
+  return trim(preg_replace('/[^a-z0-9]+/','-',$value)??'','-');
+}
 
 $method=$_SERVER['REQUEST_METHOD']??'GET';
 $action=clean_text($_GET['action']??'',50);
 $shop=load_shop();
 
+if ($method==='GET' && $action==='product_detail') {
+  $slug=slugify_product(clean_text($_GET['slug']??'',180));
+  if ($slug==='') reply(['success'=>false,'message'=>'Référence produit manquante.'],400);
+  foreach ($shop['products'] as $product) {
+    if (is_array($product) && ($product['status']??'')==='published' && slugify_product((string)($product['slug']??''))===$slug) {
+      reply(['success'=>true,'product'=>$product]);
+    }
+  }
+  reply(['success'=>false,'message'=>'Ce produit n’existe pas ou n’est plus publié.'],404);
+}
 if ($method==='GET' && $action==='public') {
   $products=array_values(array_filter($shop['products'],fn($p)=>is_array($p)&&($p['status']??'')==='published'));
   $settings=$shop['settings']??[];
@@ -122,8 +205,11 @@ if ($action==='order_create') {
   if (valid_email($to)) {
     $subject='Nouvelle demande de commande boutique '.$ref;
     $body='<p>Nouvelle demande de commande Vitrine+ : <strong>'.$ref.'</strong></p><p>Client : '.htmlspecialchars($name,ENT_QUOTES,'UTF-8').' · '.htmlspecialchars($email,ENT_QUOTES,'UTF-8').'</p><p>Sous-total : '.number_format($subtotal,2,',',' ').' €</p><p>Connectez-vous à l’administration pour vérifier la disponibilité et confirmer le montant.</p>';
-    $headers="MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nFrom: Vitrine+ <".($cfg['from_email']??'contact@vitrineplus.fr').">\r\n";
-    @mail($to,$subject,$body,$headers);
+    [$mailOk,$mailMessage]=smtp_send_html($to,$subject,$body,$cfg);
+    $order['admin_email_sent']=$mailOk;
+    $order['admin_email_message']=$mailOk?'accepted_by_smtp':'failed';
+    $shop['orders'][count($shop['orders'])-1]=$order;
+    save_shop($shop);
   }
   reply(['success'=>true,'reference'=>$ref],201);
 }
@@ -138,11 +224,13 @@ if ($action==='giftcard_order') {
 admin_required();
 if ($action==='product_save') {
   $p=is_array($input['product']??null)?$input['product']:[];
-  $name=clean_text($p['name']??'',180); $slug=strtolower(preg_replace('/[^a-z0-9]+/','-',iconv('UTF-8','ASCII//TRANSLIT',$name)?:$name)??'');
-  $slug=trim(clean_text($p['slug']??$slug,180),'-');
+  $name=clean_text($p['name']??'',180); $requestedSlug=clean_text($p['slug']??'',180); $slug=slugify_product($requestedSlug!==''?$requestedSlug:$name);
   $price=(float)($p['price']??0);
   if ($name==='' || $slug==='' || $price<=0) reply(['success'=>false,'message'=>'Nom, URL et prix supérieur à 0 obligatoires.'],422);
   $id=clean_text($p['id']??'',80); $found=false;
+  foreach ($shop['products'] as $existing) {
+    if (($existing['id']??'')!==$id && slugify_product((string)($existing['slug']??''))===$slug) reply(['success'=>false,'message'=>'Cette adresse de fiche produit est déjà utilisée. Choisis un autre slug.'],409);
+  }
   foreach ($shop['products'] as $i=>$old) if (($old['id']??'')===$id && $id!=='') {
     $shop['products'][$i]=array_merge($old,[
       'name'=>$name,'slug'=>$slug,'sku'=>clean_text($p['sku']??'',80),'category'=>clean_text($p['category']??'photo-video',40),
@@ -173,8 +261,9 @@ if ($action==='order_update') {
       if ($bank!=='') {
         $to=(string)$o['customer']['email'];
         $body='<p>Bonjour '.htmlspecialchars((string)$o['customer']['name'],ENT_QUOTES,'UTF-8').',</p><p>Votre commande '.$o['reference'].' a été chiffrée. Montant total : <strong>'.number_format((float)$o['total'],2,',',' ').' €</strong>.</p><p>Merci d’effectuer un virement bancaire avec la référence '.$o['reference'].' :</p><p>Titulaire : '.htmlspecialchars((string)($st['bank_holder']??''),ENT_QUOTES,'UTF-8').'<br>Banque : '.htmlspecialchars((string)($st['bank_name']??''),ENT_QUOTES,'UTF-8').'<br>IBAN : '.htmlspecialchars($bank,ENT_QUOTES,'UTF-8').'<br>BIC : '.htmlspecialchars((string)($st['bank_bic']??''),ENT_QUOTES,'UTF-8').'</p><p>La préparation débute après réception du règlement.</p>';
-        $headers="MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nFrom: Vitrine+ <".($cfg['from_email']??'contact@vitrineplus.fr').">\r\n";
-        $o['payment_email_sent']=@mail($to,'Modalités de règlement - '.$o['reference'],$body,$headers);
+        [$paymentMailOk,$paymentMailMessage]=smtp_send_html($to,'Modalités de règlement - '.$o['reference'],$body,$cfg);
+        $o['payment_email_sent']=$paymentMailOk;
+        $o['payment_email_message']=$paymentMailOk?'accepted_by_smtp':'failed';
       }
     }
     break;
@@ -190,18 +279,37 @@ if ($action==='settings_save') {
     'shipping_note'=>clean_text($s['shipping_note']??'',1000),'cgv_version'=>'draft-2026-11'
   ]; save_shop($shop); reply(['success'=>true]);
 }
-if ($action==='giftcard_issue') {
+if ($action==='giftcard_issue' || $action==='giftcard_resend') {
   $id=clean_text($input['id']??'',80);
+  $found=false;
   foreach($shop['giftcards'] as &$g) if(($g['id']??'')===$id) {
-    if(($g['status']??'')==='issued') break;
-    $code='VPLUS-'.strtoupper(bin2hex(random_bytes(4)));
-    $expires=(new DateTimeImmutable('now'))->modify('+6 months')->format('Y-m-d');
-    $g['status']='issued';$g['code']=$code;$g['expires_at']=$expires;
+    $found=true;
+    if (($action==='giftcard_issue') && ($g['status']??'')!=='issued') {
+      $g['status']='issued';
+      $g['code']='VPLUS-'.strtoupper(bin2hex(random_bytes(4)));
+      $g['expires_at']=(new DateTimeImmutable('now'))->modify('+6 months')->format('Y-m-d');
+      $g['issued_at']=date(DATE_ATOM);
+    }
+    if (($g['status']??'')!=='issued' || empty($g['code'])) {
+      unset($g); reply(['success'=>false,'message'=>'Le bon cadeau doit d’abord être émis.'],409);
+    }
+    if (!valid_email((string)($g['email']??''))) {
+      $g['email_sent']=false; save_shop($shop); unset($g);
+      reply(['success'=>false,'message'=>'L’adresse e-mail du bénéficiaire est invalide. Le bon reste enregistré dans l’administration.'],422);
+    }
     $subject='Votre bon cadeau Vitrine+';
-    $body='<p>Bonjour '.htmlspecialchars((string)$g['name'],ENT_QUOTES,'UTF-8').',</p><p>Votre bon cadeau Vitrine+ de <strong>'.number_format((float)$g['amount'],2,',',' ').' €</strong> est disponible.</p><p>Code : <strong>'.$code.'</strong><br>Valable jusqu’au '.$expires.'.</p><p>Merci pour votre confiance,<br>Vitrine+</p>';
-    $headers="MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nFrom: Vitrine+ <".(config_data()['from_email']??'contact@vitrineplus.fr').">\r\n";
-    $g['email_sent']=@mail((string)$g['email'],$subject,$body,$headers);
-    $g['issued_at']=date(DATE_ATOM);break;
-  } unset($g); save_shop($shop); reply(['success'=>true]);
+    $body='<p>Bonjour '.htmlspecialchars((string)$g['name'],ENT_QUOTES,'UTF-8').',</p><p>Votre bon cadeau Vitrine+ de <strong>'.number_format((float)$g['amount'],2,',',' ').' €</strong> est disponible.</p><p>Code : <strong>'.htmlspecialchars((string)$g['code'],ENT_QUOTES,'UTF-8').'</strong><br>Valable jusqu’au '.htmlspecialchars((string)$g['expires_at'],ENT_QUOTES,'UTF-8').'.</p><p>Merci pour votre confiance,<br>Vitrine+</p>';
+    [$mailOk,$mailMessage]=smtp_send_html((string)$g['email'],$subject,$body,config_data());
+    $g['email_sent']=$mailOk;
+    $g['email_last_attempt_at']=date(DATE_ATOM);
+    $g['email_last_error']=$mailOk?'':$mailMessage;
+    $g['email_sent_at']=$mailOk?date(DATE_ATOM):($g['email_sent_at']??'');
+    save_shop($shop);
+    unset($g);
+    if (!$mailOk) reply(['success'=>false,'issued'=>true,'email_sent'=>false,'message'=>'Le bon cadeau est bien émis et conservé, mais l’e-mail n’a pas été accepté par le serveur SMTP. '.$mailMessage.' Tu peux corriger la configuration puis utiliser « Renvoyer l’e-mail ».'],502);
+    reply(['success'=>true,'issued'=>true,'email_sent'=>true,'message'=>'Le serveur SMTP a accepté l’e-mail du bon cadeau. Vérifie également les courriers indésirables si le message n’arrive pas.']);
+  }
+  unset($g);
+  if (!$found) reply(['success'=>false,'message'=>'Bon cadeau introuvable.'],404);
 }
 reply(['success'=>false,'message'=>'Action inconnue.'],400);
