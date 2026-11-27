@@ -52,7 +52,7 @@ export function ShopHome() {
         <div className="grid grid-cols-2 gap-3 text-xs text-white/70"><div className="rounded-2xl border border-white/10 p-4"><PackageCheck className="mb-3 text-[#d8b873]"/><b className="block text-white">Sélection à la commande</b><span className="mt-1 block">Pas de stock permanent</span></div><div className="rounded-2xl border border-white/10 p-4"><Truck className="mb-3 text-[#d8b873]"/><b className="block text-white">Livraison en France</b><span className="mt-1 block">Domicile ou point relais</span></div></div>
       </div>
       <div id="univers" className="pt-20"><div className="flex items-end justify-between gap-4"><div><p className="text-[10px] font-extrabold uppercase tracking-[.25em] text-[#9a773d]">Nos univers</p><h2 className="display mt-3 text-3xl font-black sm:text-4xl">Explorez par besoin.</h2></div><Link to="/bons-cadeaux" className="hidden items-center gap-2 text-sm font-bold sm:flex">Bons cadeaux <Gift size={16}/></Link></div>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{categories.map((c,i)=><a key={c.id} href={`#catalogue-${c.id}`} className="group rounded-[1.5rem] border border-black/10 p-6 transition hover:border-[#c8a45d] hover:bg-[#faf9f6]"><span className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#9a773d]">{c.eyebrow} · 0{i+1}</span><h3 className="mt-8 text-xl font-black">{c.name}</h3><p className="mt-2 min-h-16 text-sm leading-6 text-black/50">{c.description}</p><span className="mt-5 inline-flex items-center gap-2 text-xs font-bold">Découvrir <ArrowRight size={14}/></span></a>)}</div>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{categories.map((c,i)=><Link key={c.id} to={`/boutique/categorie/${c.id}`} className="group rounded-[1.5rem] border border-black/10 p-6 transition hover:border-[#c8a45d] hover:bg-[#faf9f6]"><span className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#9a773d]">{c.eyebrow} · 0{i+1}</span><h3 className="mt-8 text-xl font-black">{c.name}</h3><p className="mt-2 min-h-16 text-sm leading-6 text-black/50">{c.description}</p><span className="mt-5 inline-flex items-center gap-2 text-xs font-bold">Découvrir <ArrowRight size={14}/></span></Link>)}</div>
       </div>
       <div className="mt-20"><div className="flex items-end justify-between"><div><p className="text-[10px] font-extrabold uppercase tracking-[.25em] text-[#9a773d]">Catalogue</p><h2 className="display mt-3 text-3xl font-black">La sélection Vitrine+</h2></div><Link to="/panier" className="inline-flex items-center gap-2 rounded-full border border-black/10 px-4 py-2 text-sm font-bold"><ShoppingBag size={16}/> Panier ({cart.reduce((n,x)=>n+x.quantity,0)})</Link></div>
         {error && <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}
@@ -62,6 +62,49 @@ export function ShopHome() {
     </section>
   </div>;
 }
+export function ShopCategoryPage() {
+  const { categoryId } = useParams();
+  const { products, loading, error } = useStoreData();
+  const [cart, setCart] = useState<CartLine[]>(readCart);
+  const category = categories.find((item) => item.id === categoryId);
+  const visible = products.filter((product) => product.status === "published" && product.category === categoryId);
+
+  const add = (product: ShopProduct) => {
+    const next = [...cart];
+    const existing = next.find((item) => item.product.id === product.id);
+    if (existing) existing.quantity += 1;
+    else next.push({ product, quantity: 1 });
+    setCart(next);
+    saveCart(next);
+  };
+
+  if (!category) {
+    return <div className="mx-auto max-w-3xl px-6 py-40 text-center"><h1 className="text-3xl font-black">Catégorie introuvable</h1><p className="mt-3 text-sm text-black/50">Cette catégorie n’existe pas ou n’est plus disponible.</p><Link className="mt-5 inline-block underline" to="/boutique">Retour à la boutique</Link></div>;
+  }
+
+  return <div className="bg-white pt-28">
+    <section className="mx-auto max-w-7xl px-6 pb-24 pt-8 lg:px-8">
+      <Link to="/boutique" className="inline-flex items-center gap-2 text-sm text-black/50 transition hover:text-black"><ArrowLeft size={15}/> Retour à la boutique</Link>
+      <header className="mt-8 overflow-hidden rounded-[2rem] bg-[#090909] px-7 py-12 text-white sm:px-12 sm:py-16">
+        <p className="text-[10px] font-extrabold uppercase tracking-[.28em] text-[#d8b873]">Boutique Vitrine+ · {category.eyebrow}</p>
+        <h1 className="display mt-5 max-w-3xl text-4xl font-black leading-[1.02] sm:text-6xl">{category.name}</h1>
+        <p className="mt-5 max-w-2xl text-sm leading-7 text-white/60">{category.description}</p>
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <span className="rounded-full border border-white/15 px-4 py-2 text-xs text-white/70">{loading ? "Chargement…" : `${visible.length} produit${visible.length > 1 ? "s" : ""}`}</span>
+          <Link to="/panier" className="inline-flex items-center gap-2 rounded-full bg-[#c8a45d] px-5 py-2.5 text-xs font-extrabold text-black"><ShoppingBag size={15}/> Panier ({cart.reduce((total, item) => total + item.quantity, 0)})</Link>
+        </div>
+      </header>
+
+      <div className="mt-14 flex flex-wrap items-end justify-between gap-4">
+        <div><p className="text-[10px] font-extrabold uppercase tracking-[.25em] text-[#9a773d]">Notre sélection</p><h2 className="display mt-3 text-3xl font-black sm:text-4xl">Les produits {category.name}</h2></div>
+        <Link to="/boutique" className="text-sm font-bold underline underline-offset-4">Voir tous les univers</Link>
+      </div>
+      {error && <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}
+      {loading ? <p className="py-12 text-sm text-black/45">Chargement des produits…</p> : visible.length ? <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{visible.map((product) => <ProductCard key={product.id} product={product} add={add}/>)}</div> : <div className="mt-8 rounded-[1.5rem] border border-dashed border-black/15 bg-[#faf9f6] p-10 text-center"><ShoppingBag className="mx-auto text-[#c8a45d]" size={34}/><h3 className="mt-4 text-xl font-black">Les produits arrivent bientôt.</h3><p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-black/50">Aucun produit n’est actuellement publié dans cet univers. Retrouvez prochainement notre sélection {category.name.toLowerCase()}.</p><Link to="/boutique" className="mt-5 inline-flex rounded-full bg-[#090909] px-6 py-3 text-sm font-bold text-white">Explorer les autres catégories</Link></div>}
+    </section>
+  </div>;
+}
+
 export function ShopProduct() {
   const { slug } = useParams();
   const [product, setProduct] = useState<ShopProduct | null>(null);
