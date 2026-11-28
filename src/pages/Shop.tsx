@@ -229,9 +229,7 @@ export function ShopTerms() {
           <h1 className="display mt-5 max-w-3xl text-4xl font-semibold leading-[1.04] tracking-[-.045em] sm:text-5xl">Conditions générales de vente.</h1>
           <p className="mt-5 max-w-2xl text-sm leading-7 text-white/60">Version de travail du 28 novembre 2026. Les informations entre crochets doivent être complétées et les CGV vérifiées avant toute vente aux consommateurs.</p>
         </header>
-        <div className="mt-7 rounded-2xl border border-[#c8a45d]/30 bg-[#fffdf8] p-5 text-sm leading-6 text-black/65">
-          <strong className="text-black">À compléter avant publication commerciale :</strong> identité juridique et adresse du vendeur, SIRET, téléphone, adresse de retour, régime de TVA et coordonnées du médiateur auquel le vendeur a adhéré. Ne publie pas cette version avec des champs entre crochets. Les informations précontractuelles et les CGV doivent correspondre au parcours réel de commande.
-        </div>
+      
         <div className="mt-8 rounded-[1.8rem] border border-black/[.06] bg-white px-6 py-2 shadow-[0_12px_50px_rgba(0,0,0,.035)] sm:px-10">
           {articles.map(([heading, body], index) => (
             <section key={heading} className="border-b border-black/[.07] py-7 last:border-0">
