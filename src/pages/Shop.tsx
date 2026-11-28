@@ -227,7 +227,7 @@ export function ShopTerms() {
         <header className="mt-8 rounded-[2rem] bg-[#090909] px-7 py-10 text-white sm:px-12 sm:py-14">
           <p className="text-[10px] font-bold uppercase tracking-[.25em] text-[#d8b873]">Vitrine+ · Informations contractuelles</p>
           <h1 className="display mt-5 max-w-3xl text-4xl font-semibold leading-[1.04] tracking-[-.045em] sm:text-5xl">Conditions générales de vente.</h1>
-          <p className="mt-5 max-w-2xl text-sm leading-7 text-white/60">Version de travail du 28 novembre 2026. Les informations entre crochets doivent être complétées et les CGV vérifiées avant toute vente aux consommateurs.</p>
+          <p className="mt-5 max-w-2xl text-sm leading-7 text-white/60">Version en vigueur en date du 28 novembre 2026.</p>
         </header>
       
         <div className="mt-8 rounded-[1.8rem] border border-black/[.06] bg-white px-6 py-2 shadow-[0_12px_50px_rgba(0,0,0,.035)] sm:px-10">
