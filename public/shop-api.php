@@ -214,6 +214,25 @@ if ($method==='GET' && $action==='admin') {
   reply(['success'=>true,'products'=>$shop['products'],'orders'=>$shop['orders'],'giftcards'=>$shop['giftcards'],'settings'=>$shop['settings']]);
 }
 if ($method!=='POST') reply(['success'=>false,'message'=>'Méthode non autorisée.'],405);
+// Téléversement sécurisé des visuels produits depuis l'administration boutique.
+if (($_POST['action']??'')==='upload_product_image') {
+  admin_required();
+  if (!isset($_FILES['image']) || !is_array($_FILES['image'])) reply(['success'=>false,'message'=>'Aucun fichier reçu.'],400);
+  $file=$_FILES['image'];
+  if (($file['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK) reply(['success'=>false,'message'=>'Le transfert du fichier a échoué.'],400);
+  if ((int)($file['size']??0)<=0 || (int)$file['size']>5*1024*1024) reply(['success'=>false,'message'=>'Le fichier doit peser moins de 5 Mo.'],422);
+  if (!is_uploaded_file((string)$file['tmp_name'])) reply(['success'=>false,'message'=>'Fichier envoyé invalide.'],400);
+  if (!class_exists('finfo')) reply(['success'=>false,'message'=>'La vérification du type de fichier est indisponible sur le serveur.'],500);
+  $finfo=new finfo(FILEINFO_MIME_TYPE); $mime=$finfo->file((string)$file['tmp_name']);
+  $extensions=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'];
+  if (!isset($extensions[$mime])) reply(['success'=>false,'message'=>'Format refusé. Utilise JPG, PNG ou WebP.'],415);
+  $directory=__DIR__.'/product-images';
+  if (!is_dir($directory) && !@mkdir($directory,0755,true)) reply(['success'=>false,'message'=>'Impossible de créer le dossier des images.'],500);
+  $filename='vp-'.bin2hex(random_bytes(16)).'.'.$extensions[$mime];
+  if (!@move_uploaded_file((string)$file['tmp_name'],$directory.'/'.$filename)) reply(['success'=>false,'message'=>'Impossible d’enregistrer l’image sur le serveur.'],500);
+  @chmod($directory.'/'.$filename,0644);
+  reply(['success'=>true,'url'=>'/product-images/'.$filename]);
+}
 $input=json_decode(file_get_contents('php://input')?:'{}',true);
 if (!is_array($input)) reply(['success'=>false,'message'=>'Requête invalide.'],400);
 $action=clean_text($input['action']??'',60);
@@ -234,6 +253,7 @@ if ($action==='order_create') {
     $pid=clean_text($line['product_id']??'',80); $qty=max(1,min(20,(int)($line['quantity']??1)));
     foreach ($shop['products'] as $product) {
       if (($product['id']??'')===$pid && ($product['status']??'')==='published') {
+        if (($product['stock_status']??'on_order')==='unavailable') continue;
         $price=(float)($product['price']??0); if ($price<=0) continue;
         $lines[]=['product_id'=>$pid,'name'=>clean_text($product['name']??'',180),'sku'=>clean_text($product['sku']??'',80),'unit_price'=>$price,'quantity'=>$qty];
         $subtotal += $price*$qty; break;
