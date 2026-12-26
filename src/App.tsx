@@ -8,6 +8,8 @@ import { ShopHome, ShopCategoryPage, ShopProduct, ShopCart, ShopCheckout, GiftCa
 import Home from "./pages/Home";
 import GrandPlus from "./pages/GrandPlus";
 import ReglementGrandPlus from "./pages/ReglementGrandPlus";
+import JournalSubscribe from "./pages/JournalSubscribe";
+import { PaymentSuccess, PaymentCancel } from "./pages/PaymentReturn";
 
 const Services = lazy(() => import("./pages/Services"));
 const Web = lazy(() => import("./pages/Web"));
@@ -52,6 +54,9 @@ export default function App() {
           <Route path="/panier" element={<ShopCart />} />
           <Route path="/commande" element={<ShopCheckout />} />
           <Route path="/bons-cadeaux" element={<GiftCards />} />
+          <Route path="/journal" element={<JournalSubscribe />} />
+          <Route path="/paiement-confirme" element={<PaymentSuccess />} />
+          <Route path="/paiement-annule" element={<PaymentCancel />} />
           <Route path="/suivi-commande" element={<ShopTracking />} />
           <Route path="/conditions-generales-de-vente" element={<ShopTerms />} />
 

@@ -62,7 +62,7 @@ const RATE_LIMIT_FILE = DATA_DIR . '/rate-limit.json';
 
 const CONFIG_FILE = __DIR__ . '/vitrine-mail-config.php';
 
-const DEFAULT_TO_EMAIL = 'vitrineplus@hotmail.com';
+const DEFAULT_TO_EMAIL = 'contact@vitrineplus.fr';
 const DEFAULT_FROM_NAME = 'Vitrine+';
 
 

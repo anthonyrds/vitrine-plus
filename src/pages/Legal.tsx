@@ -71,7 +71,7 @@ export default function MentionsLegales() {
 
               <p>
                 <strong className="text-[#171717]">E-mail :</strong>{" "}
-                vitrineplus@hotmail.com
+                contact@vitrineplus.fr
               </p>
             </div>
           </section>
@@ -213,7 +213,7 @@ export default function MentionsLegales() {
 
               <p>
                 <strong className="text-[#171717]">
-                  vitrineplus@hotmail.com
+                  contact@vitrineplus.fr
                 </strong>
               </p>
             </div>

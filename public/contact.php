@@ -7,7 +7,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   exit;
 }
 
-$to = 'vitrineplus@hotmail.com';
+$to = 'contact@vitrineplus.fr';
 $name = trim($_POST['name'] ?? '');
 $company = trim($_POST['company'] ?? '');
 $email = trim($_POST['email'] ?? '');

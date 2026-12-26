@@ -35,10 +35,9 @@ function load_shop(): array {
       'products'=>[], 'orders'=>[], 'giftcards'=>[],
       'settings'=>[
         'store_name'=>'Boutique Vitrine+','contact_email'=>'contact@vitrineplus.fr',
-        'bank_name'=>'','bank_iban'=>'','bank_bic'=>'','bank_holder'=>'',
-        'shipping_home_fee'=>null,'shipping_relay_fee'=>null,
+            'shipping_home_fee'=>null,'shipping_relay_fee'=>null,
         'shipping_note'=>'Frais et délai confirmés avant acceptation définitive de la commande.',
-        'cgv_version'=>'draft-2026-11'
+        'cgv_version'=>'stripe-2026-12'
       ]
     ];
     save_shop($initial); return $initial;
@@ -125,7 +124,7 @@ function email_shell(string $content): string {
   return '<!doctype html><html lang="fr"><meta charset="UTF-8"><body style="margin:0;background:#f7f6f2;font-family:Arial,sans-serif;color:#171717;line-height:1.6"><div style="max-width:640px;margin:24px auto;background:#fff;padding:32px;border-radius:18px"><div style="font-size:24px;font-weight:800">Vitrine<span style="color:#c8a45d">+</span></div><hr style="border:0;border-top:1px solid #eee;margin:22px 0">'.$content.'<hr style="border:0;border-top:1px solid #eee;margin:22px 0"><small style="color:#777">Votre entreprise. En mieux. · <a href="https://vitrineplus.fr">vitrineplus.fr</a></small></div></body></html>';
 }
 function status_label(string $status): string {
-  return ['new'=>'Nouvelle commande','availability_check'=>'Vérification de disponibilité','awaiting_payment'=>'En attente de virement','processing'=>'Approvisionnement en cours','packed'=>'Commande préparée','shipped'=>'Commande expédiée','return_requested'=>'Retour demandé','return_received'=>'Retour reçu','completed'=>'Commande terminée','cancelled'=>'Commande annulée'][$status]??$status;
+  return ['new'=>'Nouvelle commande','availability_check'=>'Vérification de disponibilité','awaiting_payment'=>'En attente de paiement','processing'=>'Approvisionnement en cours','packed'=>'Commande préparée','shipped'=>'Commande expédiée','return_requested'=>'Retour demandé','return_received'=>'Retour reçu','completed'=>'Commande terminée','cancelled'=>'Commande annulée'][$status]??$status;
 }
 function order_tracking_url(array $order): string {
   $url=(string)($order['tracking_url']??'');
@@ -140,15 +139,9 @@ function send_order_customer_email(array $order, string $kind, array $cfg, array
   if ($kind==='confirmation') {
     $rows=''; foreach(($order['items']??[]) as $item) $rows.='<li>'.htmlspecialchars((string)$item['name'],ENT_QUOTES,'UTF-8').' × '.(int)$item['quantity'].'</li>';
     $delivery=$order['delivery']??[]; $address=htmlspecialchars((string)($delivery['address']??''),ENT_QUOTES,'UTF-8'); $address2=htmlspecialchars((string)($delivery['address2']??''),ENT_QUOTES,'UTF-8'); $postal=htmlspecialchars((string)($delivery['postal_code']??''),ENT_QUOTES,'UTF-8'); $city=htmlspecialchars((string)($delivery['city']??''),ENT_QUOTES,'UTF-8'); $country=htmlspecialchars((string)($delivery['country']??''),ENT_QUOTES,'UTF-8');
-    $bankHolder=htmlspecialchars((string)($settings['bank_holder']??''),ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
-    $bankName=htmlspecialchars((string)($settings['bank_name']??''),ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
-    $bankIban=htmlspecialchars((string)($settings['bank_iban']??''),ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
-    $bankBic=htmlspecialchars((string)($settings['bank_bic']??''),ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
     $amount=number_format((float)($order['total']??$order['subtotal']??0),2,',',' ').' €';
-    $bankBlock=$bankIban!=='' 
-      ? '<h3>Règlement par virement bancaire</h3><p>Vous pouvez dès maintenant effectuer votre virement du montant de <strong>'.$amount.'</strong>, en indiquant impérativement la référence <strong>'.$ref.'</strong> dans le libellé.</p><p><strong>Titulaire :</strong> '.$bankHolder.'<br><strong>Banque :</strong> '.$bankName.'<br><strong>IBAN :</strong> '.$bankIban.'<br><strong>BIC :</strong> '.$bankBic.'</p><p>Votre commande sera préparée dès réception et vérification du virement.</p>'
-      : '<p><strong>Votre commande est enregistrée.</strong> Les coordonnées bancaires sont momentanément indisponibles. Contactez-nous à '.htmlspecialchars((string)($settings['contact_email']??'contact@vitrineplus.fr'),ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').' avant d’effectuer le règlement.</p>';
-    $content.='<h2>Confirmation de votre commande</h2><p>Votre commande <strong>'.$ref.'</strong> a bien été enregistrée.</p><p><strong>Récapitulatif :</strong></p><ul>'.$rows.'</ul><p><strong>Sous-total produits :</strong> '.number_format((float)$order['subtotal'],2,',',' ').' €<br><strong>Frais de port :</strong> GRATUITS<br><strong>Total à régler :</strong> <strong>'.$amount.'</strong></p><p><strong>Adresse de livraison :</strong><br>'.$address.($address2!==''?'<br>'.$address2:'').'<br>'.$postal.' '.$city.'<br>'.$country.'</p>'.$bankBlock;
+    $bankBlock='<p><strong>Prochaine étape :</strong> votre commande est enregistrée. Le règlement s’effectue via notre page de paiement sécurisée Stripe. Si vous n’avez pas été redirigé vers le paiement, retournez sur la boutique ou contactez-nous à '.htmlspecialchars((string)($settings['contact_email']??'contact@vitrineplus.fr'),ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'.</p>';
+    $content.='<h2>Confirmation de votre commande</h2><p>Votre commande <strong>'.$ref.'</strong> a bien été enregistrée.</p><p><strong>Récapitulatif :</strong></p><ul>'.$rows.'</ul><p><strong>Sous-total produits :</strong> '.number_format((float)$order['subtotal'],2,',',' ').' €<br><strong>Frais de port :</strong> GRATUITS<br><strong>Total :</strong> <strong>'.$amount.'</strong></p><p><strong>Adresse de livraison :</strong><br>'.$address.($address2!==''?'<br>'.$address2:'').'<br>'.$postal.' '.$city.'<br>'.$country.'</p>'.$bankBlock;
     $subject='Confirmation de commande '.$ref.' – Vitrine+';
   } else {
     $status=(string)($order['status']??'new');
@@ -156,7 +149,7 @@ function send_order_customer_email(array $order, string $kind, array $cfg, array
     $paymentLabel=['unpaid'=>'En attente de règlement','paid'=>'Paiement reçu','refunded'=>'Remboursé'][$paymentStatus]??$paymentStatus;
     $content.='<h2>'.htmlspecialchars(status_label($status),ENT_QUOTES,'UTF-8').'</h2><p>Le statut de votre commande <strong>'.$ref.'</strong> vient d’être mis à jour.</p><p>Statut de commande : <strong>'.htmlspecialchars(status_label($status),ENT_QUOTES,'UTF-8').'</strong><br>Statut du paiement : <strong>'.htmlspecialchars($paymentLabel,ENT_QUOTES,'UTF-8').'</strong></p>';
     if ($status==='awaiting_payment' && ($order['total']??null)!==null) {
-      $content.='<p>Montant total à régler : <strong>'.$total.'</strong></p><p>Merci d’effectuer votre virement avec la référence <strong>'.$ref.'</strong>.</p><p>Titulaire : '.htmlspecialchars((string)($settings['bank_holder']??''),ENT_QUOTES,'UTF-8').'<br>Banque : '.htmlspecialchars((string)($settings['bank_name']??''),ENT_QUOTES,'UTF-8').'<br>IBAN : '.htmlspecialchars((string)($settings['bank_iban']??''),ENT_QUOTES,'UTF-8').'<br>BIC : '.htmlspecialchars((string)($settings['bank_bic']??''),ENT_QUOTES,'UTF-8').'</p><p>La préparation commence après réception et vérification du règlement.</p>';
+      $content.='<p>Montant total : <strong>'.$total.'</strong></p><p>Le paiement sécurisé est effectué via Stripe. Votre commande sera préparée après confirmation du paiement par notre serveur.</p>';
     }
     if ($status==='shipped') {
       $tracking=htmlspecialchars((string)($order['tracking']??''),ENT_QUOTES,'UTF-8');
@@ -261,10 +254,7 @@ if ($action==='order_create') {
     }
   }
   if (!$lines) reply(['success'=>false,'message'=>'Votre panier ne contient plus de produit disponible.'],409);
-  $bankSettings=$shop['settings']??[];
-  if (trim((string)($bankSettings['bank_iban']??''))==='' || trim((string)($bankSettings['bank_holder']??''))==='') {
-    reply(['success'=>false,'message'=>'Le paiement par virement n’est pas encore configuré. Merci de réessayer ultérieurement.'],503);
-  }
+  // Le paiement carte est initialisé séparément via stripe-checkout.php après création de la commande.
   $ref=make_ref('VP'); $order=[
     'id'=>bin2hex(random_bytes(12)),'reference'=>$ref,'created_at'=>date(DATE_ATOM),
     'status'=>'awaiting_payment','payment_status'=>'unpaid',
@@ -275,21 +265,7 @@ if ($action==='order_create') {
     'note'=>clean_text($input['note']??'',1500)
   ];
   $shop['orders'][]=$order; save_shop($shop);
-  $cfg=config_data(); $settings=$shop['settings']??[];
-  [$clientMailOk,$clientMailMessage]=send_order_customer_email($order,'confirmation',$cfg,$settings);
-  $lastIndex=count($shop['orders'])-1;
-  $shop['orders'][$lastIndex]['confirmation_email_sent']=$clientMailOk;
-  $shop['orders'][$lastIndex]['confirmation_email_message']=$clientMailMessage;
-  $shop['orders'][$lastIndex]['confirmation_email_at']=$clientMailOk?date(DATE_ATOM):null;
-  $adminTo=(string)($cfg['to_email']??'');
-  if (valid_email($adminTo)) {
-    $adminBody=email_shell('<h2>Nouvelle demande de commande</h2><p>Référence : <strong>'.htmlspecialchars($ref,ENT_QUOTES,'UTF-8').'</strong></p><p>Client : '.htmlspecialchars($name,ENT_QUOTES,'UTF-8').' · '.htmlspecialchars($email,ENT_QUOTES,'UTF-8').'</p><p>Montant provisoire : '.number_format($subtotal,2,',',' ').' €</p><p>Connectez-vous à l’administration pour traiter la commande.</p>');
-    [$adminMailOk,$adminMailMessage]=smtp_send_html($adminTo,'Nouvelle commande boutique '.$ref,$adminBody,$cfg);
-    $shop['orders'][$lastIndex]['admin_email_sent']=$adminMailOk;
-    $shop['orders'][$lastIndex]['admin_email_message']=$adminMailMessage;
-  }
-  save_shop($shop);
-  reply(['success'=>true,'reference'=>$ref,'confirmation_email_sent'=>$clientMailOk,'email_message'=>$clientMailOk?'E-mail de confirmation accepté par le serveur SMTP.':'Commande enregistrée, mais e-mail client non envoyé : '.$clientMailMessage],201);
+  reply(['success'=>true,'reference'=>$ref,'confirmation_email_sent'=>false,'email_message'=>'Commande créée. Redirection vers le paiement sécurisé.'],201);
 }
 if ($action==='giftcard_order') {
   $name=clean_text($input['name']??'',160); $email=strtolower(clean_text($input['email']??'',254)); $amount=(float)($input['amount']??0);
@@ -366,10 +342,9 @@ if ($action==='settings_save') {
   $s=is_array($input['settings']??null)?$input['settings']:[];
   $shop['settings']=[
     'store_name'=>clean_text($s['store_name']??'Boutique Vitrine+',120),'contact_email'=>clean_text($s['contact_email']??'contact@vitrineplus.fr',254),
-    'bank_name'=>clean_text($s['bank_name']??'',160),'bank_iban'=>clean_text($s['bank_iban']??'',80),'bank_bic'=>clean_text($s['bank_bic']??'',40),'bank_holder'=>clean_text($s['bank_holder']??'',160),
     'shipping_home_fee'=>isset($s['shipping_home_fee'])&&is_numeric($s['shipping_home_fee'])?(float)$s['shipping_home_fee']:null,
     'shipping_relay_fee'=>isset($s['shipping_relay_fee'])&&is_numeric($s['shipping_relay_fee'])?(float)$s['shipping_relay_fee']:null,
-    'shipping_note'=>clean_text($s['shipping_note']??'',1000),'cgv_version'=>'draft-2026-11'
+    'shipping_note'=>clean_text($s['shipping_note']??'',1000),'cgv_version'=>'stripe-2026-12'
   ]; save_shop($shop); reply(['success'=>true]);
 }
 if ($action==='giftcard_issue' || $action==='giftcard_resend') {

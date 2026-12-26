@@ -12,7 +12,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 |--------------------------------------------------------------------------
 */
 
-const NOTIFY_TO = 'vitrineplus@hotmail.com';
+const NOTIFY_TO = 'contact@vitrineplus.fr';
 
 const MAX_WEBSITE_LENGTH = 500;
 const MAX_CATEGORIES_LENGTH = 5000;

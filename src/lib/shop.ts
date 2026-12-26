@@ -14,8 +14,7 @@ export type ShopOrder = {
   subtotal: number; shipping: number | null; total: number | null; note?: string; tracking?: string; tracking_url?: string; confirmation_email_sent?: boolean; confirmation_email_message?: string; confirmation_email_at?: string | null; last_customer_email_sent?: boolean | null; last_customer_email_error?: string;
 };
 export type ShopSettings = {
-  store_name: string; contact_email: string; bank_name: string; bank_iban: string;
-  bank_bic: string; bank_holder: string; shipping_home_fee: number | null;
+  store_name: string; contact_email: string; shipping_home_fee: number | null;
   shipping_relay_fee: number | null; shipping_note: string; cgv_version: string;
 };
 export const categories: { id: ShopCategory; name: string; eyebrow: string; description: string }[] = [

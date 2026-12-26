@@ -1,0 +1,15 @@
+MISE À JOUR VITRINE+ — PAIEMENTS ET COORDONNÉES
+Date : 26 décembre 2026
+
+- Uniformisation de l’adresse de contact publique vers contact@vitrineplus.fr dans les fichiers de code et de contenu.
+- CGV boutique : remplacement de l’ancienne modalité de règlement par le paiement en ligne via Stripe.
+- Ajout d'une clause d'information sur les abonnements mensuels et leur renouvellement, à vérifier avec les conditions contractuelles réellement proposées.
+- E-mails de commande : suppression des instructions IBAN/BIC et remplacement par une information sur le paiement Stripe.
+- Statut de commande : « En attente de paiement » au lieu de l’ancien libellé d’attente de règlement.
+
+À VÉRIFIER AVANT PUBLICATION :
+1. Les moyens de paiement activés dans Stripe correspondent à ceux annoncés à l'écran.
+2. Les CGV sont cohérentes avec les paramètres de résiliation/renouvellement effectivement configurés dans Stripe Billing.
+3. Les informations de médiation de la consommation mentionnées dans les CGV sont exactes et correspondent à un médiateur auquel l'entreprise a effectivement adhéré. Le texte actuel comporte une mention de vérification à ce sujet.
+4. Les informations légales (identité du vendeur, SIREN/SIRET, adresse, TVA le cas échéant) sont exactes.
+5. Les bons cadeaux et contenus numériques respectent les règles applicables en matière de rétractation.

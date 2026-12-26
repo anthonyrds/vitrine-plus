@@ -506,7 +506,7 @@ const articles = [
         </p>
 
         <p className="font-semibold text-[#080808]">
-          vitrineplus@hotmail.com
+          contact@vitrineplus.fr
         </p>
 
         <p>
@@ -644,7 +644,7 @@ const articles = [
         </p>
 
         <p className="font-semibold text-[#080808]">
-          vitrineplus@hotmail.com
+          contact@vitrineplus.fr
         </p>
 
         <p>Les réclamations devront, dans la mesure du possible, préciser :</p>

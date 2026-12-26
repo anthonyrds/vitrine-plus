@@ -27,7 +27,7 @@ const PARTICIPATIONS_FILE = DATA_DIR . '/participations.json';
 const WINNER_FILE = __DIR__ . '/grand-plus-winner.json';
 const CONFIG_FILE = __DIR__ . '/vitrine-mail-config.php';
 
-const DEFAULT_TO_EMAIL = 'vitrineplus@hotmail.com';
+const DEFAULT_TO_EMAIL = 'contact@vitrineplus.fr';
 const DEFAULT_FROM_NAME = 'Vitrine+';
 
 /*

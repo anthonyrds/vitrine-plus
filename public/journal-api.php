@@ -53,8 +53,39 @@ $defaults = [
 ];
 
 $data = $defaults;
-if (is_file(JOURNAL_DATA_FILE)) {
-    $stored = json_decode((string)file_get_contents(JOURNAL_DATA_FILE), true);
-    if (is_array($stored)) $data = array_merge($defaults, $stored);
+$paymentsFile = __DIR__ . '/vitrine-data/journal/payments.json';
+if (is_file($paymentsFile)) {
+    $ledger = json_decode((string)file_get_contents($paymentsFile), true);
+    if (is_array($ledger)) {
+        $subs = array_values(array_filter($ledger['subscriptions'] ?? [], fn($s) => is_array($s) && ($s['status'] ?? '') === 'active'));
+        $payments = array_values(array_filter($ledger['payments'] ?? [], fn($p) => is_array($p)));
+        $now = new DateTimeImmutable('now');
+        $monthStart = $now->modify('first day of this month')->setTime(0,0);
+        $yearStart = $now->setDate((int)$now->format('Y'),1,1)->setTime(0,0);
+        $monthRevenue = 0.0; $yearRevenue = 0.0; $lifetime = 0.0; $failed = 0;
+        $byMonth = [];
+        foreach ($payments as $payment) {
+            if (($payment['status'] ?? '') === 'failed') { $failed++; continue; }
+            if (($payment['status'] ?? '') !== 'paid') continue;
+            $amount = (float)($payment['amount'] ?? 0);
+            $stamp = strtotime((string)($payment['created'] ?? '')) ?: 0;
+            $lifetime += $amount;
+            if ($stamp >= $monthStart->getTimestamp()) $monthRevenue += $amount;
+            if ($stamp >= $yearStart->getTimestamp()) $yearRevenue += $amount;
+            $label = $stamp ? date('Y-m', $stamp) : '';
+            if ($label !== '') $byMonth[$label] = ($byMonth[$label] ?? 0) + $amount;
+        }
+        ksort($byMonth);
+        $data['configured'] = true;
+        $data['active_subscribers'] = count($subs);
+        $data['mrr'] = count($subs) * 12.90;
+        $data['revenue_month'] = round($monthRevenue,2);
+        $data['revenue_year'] = round($yearRevenue,2);
+        $data['revenue_lifetime'] = round($lifetime,2);
+        $data['net_revenue_month'] = round($monthRevenue,2);
+        $data['failed_payments'] = $failed;
+        $data['latest_payments'] = array_slice(array_reverse($payments),0,10);
+        $data['monthly_revenue'] = array_map(fn($k,$v) => ['label'=>$k,'amount'=>round($v,2)], array_keys($byMonth), array_values($byMonth));
+    }
 }
 respond(['success' => true, 'data' => $data]);
