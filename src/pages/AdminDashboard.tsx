@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import AdminCommerce from "../admin/AdminCommerce";
+import JournalDashboard from "../admin/JournalDashboard";
 
 import {
   Activity,
@@ -15,6 +16,7 @@ import {
   LayoutDashboard,
   LogOut,
   Mail,
+  Newspaper,
   Menu,
   Phone,
   Plus,
@@ -564,6 +566,11 @@ export default function AdminDashboard() {
       "Statistiques",
       BarChart3,
     ],
+    [
+      "journal",
+      "Le Journal Vitrine+",
+      Newspaper,
+    ],
   ] as const;
 
   function navigate(name: string) {
@@ -696,7 +703,9 @@ export default function AdminDashboard() {
                       : section ===
                           "stats"
                         ? "Statistiques"
-                        : section ===
+                        : section === "journal"
+                          ? "Le Journal Vitrine+"
+                          : section ===
                             "calendar"
                           ? "Rendez-vous"
                           : section ===
@@ -818,6 +827,8 @@ export default function AdminDashboard() {
             />
           ) : section === "commerce" ? (
             <AdminCommerce />
+          ) : section === "journal" ? (
+            <JournalDashboard />
           ) : (
             <Stats data={data} />
           )}
