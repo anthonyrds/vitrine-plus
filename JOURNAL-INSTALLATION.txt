@@ -1,0 +1,25 @@
+JOURNAL VITRINE+ — AJOUT DU STUDIO ÉDITORIAL
+
+FICHIERS AJOUTÉS / MODIFIÉS
+- public/journal-issues-api.php : API privée (authentification Basic Auth via vitrine-mail-config.php) pour lister, enregistrer et téléverser les éditions PDF.
+- public/journal-api.php : le compteur d'éditions publiées est désormais alimenté depuis le registre des éditions.
+- public/journal/issues/numero-zero-decembre-2026.pdf : copie du numéro zéro fourni, importée comme brouillon.
+- public/vitrine-data/journal/issues.json : registre initial du numéro zéro (brouillon, accès gratuit prévu).
+- src/admin/JournalDashboard.tsx : studio éditorial intégré au tableau de bord Journal existant : création/modification, import PDF (20 Mo max), mois, résumé, statut brouillon/publié et étiquette d'accès.
+
+INSTALLATION
+1. Déployer le contenu de l'archive à la racine du projet / via le mécanisme de déploiement habituel.
+2. Vérifier que le dossier public/journal/issues/ est accessible en lecture et inscriptible par PHP pour les imports PDF.
+3. Vérifier que public/vitrine-data/ reste protégé par .htaccess. Ne jamais rendre ce dossier public.
+4. Ouvrir /admin, rubrique « Le Journal Vitrine+ ».
+5. Le numéro zéro doit apparaître en brouillon. Relire le PDF et corriger le titre/résumé si nécessaire avant de le publier.
+
+LIMITES IMPORTANTES
+- Le statut « réservé aux abonnés » est pour l'instant une métadonnée éditoriale ; ce patch ne met PAS en place un contrôle d'accès privé au PDF. Les PDF déposés dans /journal/issues/ sont accessibles par URL directe. Ne publiez donc aucun numéro payant/confidentiel à cet emplacement avant la mise en place d'une distribution protégée.
+- Ce patch ne réalise pas encore l'envoi automatique des numéros par e-mail, la bibliothèque lecteur, ni le contrôle d'accès par abonnement Stripe. Ces étapes doivent être développées et testées séparément.
+- Le numéro zéro fourni était marqué « ébauche non diffusée » : il reste volontairement en brouillon.
+- Les données d'abonnement Stripe existantes ne sont pas modifiées.
+
+VALIDATION
+- Syntaxe PHP vérifiée avec php -l pour journal-issues-api.php et journal-api.php.
+- Build TypeScript/Vite non validé dans cet environnement : les dépendances npm (React, Vite, etc.) ne sont pas présentes dans node_modules. Exécuter npm ci puis npm run build dans l'environnement de développement avant déploiement.

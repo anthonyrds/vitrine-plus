@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import {
   ArrowDownRight, ArrowUpRight, BookOpen, CalendarDays, CheckCircle2,
   CircleAlert, CreditCard, Download, Mail, Newspaper, RefreshCw,
-  TrendingUp, Users, Wallet,
+  TrendingUp, Users, Wallet, Plus, FileText, Eye, Pencil, UploadCloud,
 } from "lucide-react";
+
+type JournalIssue = { id: string; title: string; issue_date: string; summary: string; pdf_url: string; status: "draft" | "published"; access: "free" | "subscribers"; updated_at?: string };
 
 type JournalStats = {
   configured: boolean;
@@ -41,6 +44,11 @@ export default function JournalDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [issues, setIssues] = useState<JournalIssue[]>([]);
+  const [issueBusy, setIssueBusy] = useState(false);
+  const [issueError, setIssueError] = useState("");
+  const [editing, setEditing] = useState<JournalIssue | null>(null);
+  const [issueForm, setIssueForm] = useState({ title: "", issue_date: "2026-12", summary: "", pdf_url: "", status: "draft" as "draft" | "published", access: "free" as "free" | "subscribers" });
 
   async function refresh() {
     setLoading(true); setError("");
@@ -53,7 +61,34 @@ export default function JournalDashboard() {
     } catch (e) { setError(e instanceof Error ? e.message : "Erreur de chargement."); }
     finally { setLoading(false); }
   }
-  useEffect(() => { refresh(); }, []);
+  async function loadIssues() {
+    try {
+      const r = await fetch(`/journal-issues-api.php?action=list&ts=${Date.now()}`, { credentials: "same-origin", cache: "no-store" });
+      const j = await r.json(); if (!r.ok || !j.success) throw new Error(j.message || "Chargement des éditions impossible.");
+      setIssues(j.issues || []);
+    } catch (e) { setIssueError(e instanceof Error ? e.message : "Erreur de chargement des éditions."); }
+  }
+  useEffect(() => { refresh(); loadIssues(); }, []);
+
+  function startNewIssue() {
+    setEditing(null); setIssueForm({ title: "", issue_date: new Date().toISOString().slice(0,7), summary: "", pdf_url: "", status: "draft", access: "subscribers" }); setIssueError("");
+  }
+  function editIssue(issue: JournalIssue) {
+    setEditing(issue); setIssueForm({ title: issue.title, issue_date: issue.issue_date, summary: issue.summary || "", pdf_url: issue.pdf_url || "", status: issue.status, access: issue.access }); setIssueError("");
+  }
+  async function uploadPdf(file?: File) {
+    if (!file) return;
+    setIssueBusy(true); setIssueError("");
+    try { const body = new FormData(); body.append("pdf", file); const r = await fetch("/journal-issues-api.php?action=upload", { method: "POST", body, credentials: "same-origin" }); const j = await r.json(); if (!r.ok || !j.success) throw new Error(j.message || "Envoi du PDF impossible."); setIssueForm(f => ({ ...f, pdf_url: j.pdf_url })); }
+    catch(e) { setIssueError(e instanceof Error ? e.message : "Erreur d'envoi."); }
+    finally { setIssueBusy(false); }
+  }
+  async function saveIssue(e: FormEvent) {
+    e.preventDefault(); setIssueBusy(true); setIssueError("");
+    try { const r = await fetch("/journal-issues-api.php?action=save", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ ...issueForm, id: editing?.id || "" }) }); const j = await r.json(); if (!r.ok || !j.success) throw new Error(j.message || "Enregistrement impossible."); setIssues(j.issues || []); setEditing(null); startNewIssue(); }
+    catch(e) { setIssueError(e instanceof Error ? e.message : "Erreur d'enregistrement."); }
+    finally { setIssueBusy(false); }
+  }
 
   const maxRevenue = useMemo(() => Math.max(1, ...stats.monthly_revenue.map(x => x.amount)), [stats.monthly_revenue]);
   const cards = [
@@ -119,6 +154,21 @@ export default function JournalDashboard() {
         <div className="mt-4 flex items-center gap-2 text-xs !text-black/35"><CalendarDays size={14}/> {lastUpdated ? `Données actualisées à ${lastUpdated.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}` : "En attente des données"}</div>
       </section>
     </div>
+    <section className="rounded-[28px] border border-black/10 !bg-white p-5 sm:p-7">
+      <div className="flex flex-wrap items-center justify-between gap-3"><div><div className="text-[10px] font-bold uppercase tracking-[0.2em] !text-[#c8a45d]">Studio éditorial</div><h2 className="mt-2 text-xl font-black !text-[#080808]">Gestion des éditions</h2><p className="mt-1 text-xs !text-black/45">Importez un PDF, préparez un numéro et contrôlez sa publication.</p></div><button onClick={startNewIssue} className="inline-flex items-center gap-2 rounded-full !bg-[#080808] px-4 py-2.5 text-xs font-bold !text-white"><Plus size={15}/> Nouvelle édition</button></div>
+      {issueError && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{issueError}</p>}
+      <form onSubmit={saveIssue} className="mt-5 grid gap-3 rounded-2xl !bg-[#f7f6f2] p-4 sm:grid-cols-2">
+        <label className="grid gap-1 text-xs font-bold !text-black/65">Titre de l'édition<input required value={issueForm.title} onChange={e=>setIssueForm(f=>({...f,title:e.target.value}))} className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm font-normal !text-black" placeholder="Ex. Les fondamentaux de la visibilité locale"/></label>
+        <label className="grid gap-1 text-xs font-bold !text-black/65">Mois de publication<input required type="month" value={issueForm.issue_date} onChange={e=>setIssueForm(f=>({...f,issue_date:e.target.value}))} className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm font-normal !text-black"/></label>
+        <label className="grid gap-1 text-xs font-bold !text-black/65 sm:col-span-2">Résumé<textarea rows={2} value={issueForm.summary} onChange={e=>setIssueForm(f=>({...f,summary:e.target.value}))} className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm font-normal !text-black" placeholder="Présentation du numéro…"/></label>
+        <div className="grid gap-2 sm:col-span-2"><label className="text-xs font-bold !text-black/65">Fichier PDF (20 Mo maximum)</label><div className="flex flex-wrap items-center gap-3"><label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2.5 text-xs font-bold !text-black"><UploadCloud size={15}/> {issueBusy ? "Envoi…" : "Importer un PDF"}<input type="file" accept="application/pdf,.pdf" className="hidden" disabled={issueBusy} onChange={e=>uploadPdf(e.target.files?.[0])}/></label><span className="text-xs !text-black/40">{issueForm.pdf_url || "Aucun PDF importé"}</span></div></div>
+        <label className="grid gap-1 text-xs font-bold !text-black/65">Publication<select value={issueForm.status} onChange={e=>setIssueForm(f=>({...f,status:e.target.value as "draft"|"published"}))} className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm font-normal !text-black"><option value="draft">Brouillon</option><option value="published">Publié</option></select></label>
+        <label className="grid gap-1 text-xs font-bold !text-black/65">Accès<select value={issueForm.access} onChange={e=>setIssueForm(f=>({...f,access:e.target.value as "free"|"subscribers"}))} className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm font-normal !text-black"><option value="free">Gratuit / public</option><option value="subscribers">Réservé aux abonnés</option></select></label>
+        <div className="flex flex-wrap gap-2 sm:col-span-2"><button disabled={issueBusy} className="rounded-full !bg-[#080808] px-5 py-3 text-xs font-bold !text-white disabled:opacity-50">{issueBusy ? "Enregistrement…" : editing ? "Enregistrer les modifications" : "Enregistrer l'édition"}</button>{editing && <button type="button" onClick={startNewIssue} className="rounded-full border border-black/10 bg-white px-5 py-3 text-xs font-bold !text-black">Annuler</button>}</div>
+      </form>
+      <div className="mt-5 divide-y divide-black/5">{issues.length ? issues.map(issue=><div key={issue.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><FileText size={16} className="!text-[#b18a45]"/><b className="text-sm !text-[#080808]">{issue.title}</b><span className={`rounded-full px-2 py-1 text-[10px] font-bold ${issue.status === "published" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{issue.status === "published" ? "Publié" : "Brouillon"}</span><span className="rounded-full bg-black/5 px-2 py-1 text-[10px] font-bold !text-black/50">{issue.access === "free" ? "Gratuit" : "Abonnés"}</span></div><p className="mt-1 text-xs !text-black/40">{issue.issue_date} · {issue.pdf_url ? "PDF associé" : "PDF manquant"}</p></div><div className="flex items-center gap-2">{issue.pdf_url && <a href={issue.pdf_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-full border border-black/10 px-3 py-2 text-xs font-bold !text-black"><Eye size={14}/> PDF</a>}<button onClick={()=>editIssue(issue)} className="inline-flex items-center gap-1 rounded-full border border-black/10 px-3 py-2 text-xs font-bold !text-black"><Pencil size={14}/> Modifier</button></div></div>) : <p className="py-8 text-center text-sm !text-black/40">Aucune édition enregistrée pour le moment.</p>}</div>
+    </section>
+
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/10 !bg-white px-5 py-4"><div className="text-xs !text-black/45">Tarif public prévu : <strong className="!text-[#080808]">12,90 € / mois</strong> · Sans engagement</div><div className="flex items-center gap-2 text-xs font-semibold !text-black/40"><Download size={14}/> Export des rapports : disponible après connexion des données</div></div>
   </div>;
 }

@@ -76,6 +76,8 @@ if (is_file($paymentsFile)) {
             if ($label !== '') $byMonth[$label] = ($byMonth[$label] ?? 0) + $amount;
         }
         ksort($byMonth);
+        $issuesFile = __DIR__ . '/vitrine-data/journal/issues.json';
+        if (is_file($issuesFile)) { $issueData=json_decode((string)file_get_contents($issuesFile),true); if(is_array($issueData)) $data['issues_count']=count(array_filter($issueData['issues']??[],fn($i)=>is_array($i)&&($i['status']??'')==='published')); }
         $data['configured'] = true;
         $data['active_subscribers'] = count($subs);
         $data['mrr'] = count($subs) * 12.90;
@@ -88,4 +90,6 @@ if (is_file($paymentsFile)) {
         $data['monthly_revenue'] = array_map(fn($k,$v) => ['label'=>$k,'amount'=>round($v,2)], array_keys($byMonth), array_values($byMonth));
     }
 }
+$issuesFile = __DIR__ . '/vitrine-data/journal/issues.json';
+if (is_file($issuesFile)) { $issueData=json_decode((string)file_get_contents($issuesFile),true); if(is_array($issueData)) $data['issues_count']=count(array_filter($issueData['issues']??[],fn($i)=>is_array($i)&&($i['status']??'')==='published')); }
 respond(['success' => true, 'data' => $data]);
