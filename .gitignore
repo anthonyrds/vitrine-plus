@@ -10,3 +10,4 @@ vitrine-data/
 out/
 public/vitrine-mail-config.php
 participations.json
+public/stripe-config.php
