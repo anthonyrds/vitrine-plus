@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - refonte-complete-admin-site
+      - ameliorations-journal-boutique-cadeaux
 
 permissions:
   contents: read
