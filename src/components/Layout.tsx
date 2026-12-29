@@ -7,6 +7,7 @@ const nav: [string, string][] = [
   ["/boutique", "Boutique"],
   ["/creation-site-internet", "Création de site"],
   ["/services", "Services"],
+  ["/journal", "Le Journal"],
   ["/le-grand-plus", "Le Grand +"],
   ["/solutions", "Nos Tarifs"],
   ["/a-propos", "À propos"],
@@ -60,7 +61,7 @@ export default function Layout() {
                 to={to}
                 className={({ isActive }) =>
                   `flex items-center gap-2 transition ${
-                    to === "/le-grand-plus"
+                    to === "/journal"
                       ? isActive
                         ? "font-bold text-[#080808]"
                         : "font-bold text-[#b08d4f] hover:text-[#080808]"
@@ -98,13 +99,13 @@ export default function Layout() {
           {/* Bouton mobile : le panneau latéral s'ouvre depuis la droite. */}
           <button
             type="button"
-            className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full text-[#080808] transition hover:bg-black/5 lg:hidden"
+            className="focus-ring inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#080808] bg-[#080808] text-white shadow-md transition hover:bg-[#c8a45d] hover:text-[#080808] lg:hidden"
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
             aria-controls="mobile-navigation"
             aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
           >
-            {open ? <X size={22} strokeWidth={1.8} /> : <Menu size={22} strokeWidth={1.8} />}
+            {open ? <X size={24} strokeWidth={2.5} /> : <Menu size={24} strokeWidth={2.5} />}
           </button>
         </div>
       </header>
@@ -125,9 +126,9 @@ export default function Layout() {
             role="dialog"
             aria-modal="true"
             aria-label="Menu de navigation"
-            className="fixed inset-y-0 right-0 z-[70] flex h-screen h-[100dvh] w-[min(88vw,390px)] flex-col overflow-y-auto overscroll-contain border-l border-black/10 bg-white text-[#080808] shadow-[-20px_0_60px_rgba(0,0,0,0.18)]"
+            className="fixed inset-y-0 right-0 z-[70] flex h-screen max-h-screen h-[100dvh] max-h-[100dvh] w-[min(88vw,390px)] flex-col overflow-hidden border-l border-black/10 bg-white text-[#080808] shadow-[-20px_0_60px_rgba(0,0,0,0.18)]"
           >
-            <div className="flex items-center justify-between border-b border-black/10 px-6 pb-5 pt-7">
+            <div className="flex shrink-0 items-center justify-between border-b border-black/10 px-6 pb-5 pt-7">
               <Logo />
               <button
                 type="button"
@@ -139,7 +140,7 @@ export default function Layout() {
               </button>
             </div>
 
-            <nav aria-label="Navigation mobile" className="flex-1 px-4 py-6">
+            <nav aria-label="Navigation mobile" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-6">
               <p className="px-4 pb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-black/40">
                 Navigation
               </p>
@@ -187,7 +188,7 @@ export default function Layout() {
               </div>
             </nav>
 
-            <div className="grid gap-3 border-t border-black/10 bg-[#fafaf9] p-5">
+            <div className="grid shrink-0 gap-3 border-t border-black/10 bg-[#fafaf9] p-5">
               <Link
                 to="/audit"
                 onClick={() => setOpen(false)}

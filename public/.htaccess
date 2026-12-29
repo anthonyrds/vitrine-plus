@@ -28,6 +28,15 @@ RewriteRule ^vitrine-mail-config\.php$ - [F,L]
 RewriteRule ^admin/?$ admin-gate.php [L]
 
 # ============================================================
+# ROUTE SPA DU JOURNAL
+# Le dossier /journal existe pour les fichiers d'édition ;
+# la page publique /journal doit néanmoins être servie par React.
+# Cette règle doit précéder la détection des dossiers réels.
+# ============================================================
+
+RewriteRule ^journal/?$ index.html [L]
+
+# ============================================================
 # NE PAS RÉÉCRIRE LES VRAIS FICHIERS / DOSSIERS
 # ============================================================
 

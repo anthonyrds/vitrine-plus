@@ -123,7 +123,7 @@ export default function JournalDashboard() {
     </div>
 
     <div className="grid gap-5 xl:grid-cols-[1.55fr_.85fr]">
-      <section className="rounded-[28px] border border-black/10 !bg-white p-5 sm:p-7">
+      <section className="rounded-[26px] border border-black/[0.07] !bg-white p-5 shadow-[0_12px_36px_rgba(15,15,15,.035)] sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3"><div><div className="text-[10px] font-bold uppercase tracking-[0.2em] !text-[#c8a45d]">Performance financière</div><h2 className="mt-2 text-xl font-black !text-[#080808]">Évolution du chiffre d'affaires</h2></div><span className="rounded-full !bg-[#f5f5f3] px-3 py-1.5 text-xs font-bold !text-black/50">12 derniers mois</span></div>
         <div className="mt-8 flex h-52 items-end gap-2 border-b border-black/10 pb-2 sm:gap-3">
           {(stats.monthly_revenue.length ? stats.monthly_revenue : Array.from({ length: 12 }, (_, i) => ({ label: ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"][i], amount: 0 }))).map((m, i) => <div key={`${m.label}-${i}`} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"><div title={euro(m.amount)} className="w-full max-w-[42px] rounded-t-lg bg-[#c8a45d] transition-all" style={{ height: `${m.amount > 0 ? Math.max(4, m.amount / maxRevenue * 100) : 2}%`, opacity: m.amount > 0 ? 1 : .18 }}/><span className="text-[9px] font-semibold !text-black/35 sm:text-[10px]">{m.label}</span></div>)}
@@ -143,18 +143,18 @@ export default function JournalDashboard() {
     </div>
 
     <div className="grid gap-5 xl:grid-cols-2">
-      <section className="rounded-[28px] border border-black/10 !bg-white p-5 sm:p-7">
+      <section className="rounded-[26px] border border-black/[0.07] !bg-white p-5 shadow-[0_12px_36px_rgba(15,15,15,.035)] sm:p-7">
         <div className="flex items-center justify-between gap-3"><div><div className="text-[10px] font-bold uppercase tracking-[0.2em] !text-[#c8a45d]">Transactions</div><h2 className="mt-2 text-xl font-black !text-[#080808]">Derniers paiements</h2></div><CreditCard className="!text-[#c8a45d]"/></div>
         {stats.latest_payments.length ? <div className="mt-5 divide-y divide-black/5">{stats.latest_payments.slice(0, 6).map((p, i) => <div key={i} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><div className="truncate text-sm font-bold !text-[#080808]">{p.email || "Lecteur"}</div><div className="mt-1 text-xs !text-black/40">{p.date}</div></div><div className="text-right"><div className="text-sm font-black !text-[#080808]">{euro(p.amount)}</div><div className="text-[10px] font-bold uppercase !text-emerald-700">{p.status}</div></div></div>)}</div> : <EmptyState icon={CreditCard} text="Aucun paiement enregistré pour le moment."/>}
       </section>
-      <section className="rounded-[28px] border border-black/10 !bg-white p-5 sm:p-7">
+      <section className="rounded-[26px] border border-black/[0.07] !bg-white p-5 shadow-[0_12px_36px_rgba(15,15,15,.035)] sm:p-7">
         <div className="flex items-center justify-between"><div><div className="text-[10px] font-bold uppercase tracking-[0.2em] !text-[#c8a45d]">Éditorial</div><h2 className="mt-2 text-xl font-black !text-[#080808]">Production du Journal</h2></div><Newspaper className="!text-[#c8a45d]"/></div>
         <div className="mt-5 grid grid-cols-2 gap-3"><MiniStat label="Éditions créées" value={number(stats.issues_count)}/><MiniStat label="Abonnés gratuits" value={number(stats.free_readers)}/></div>
         <div className="mt-5 rounded-2xl !bg-[#f5f5f3] p-4"><div className="flex items-center gap-2 text-sm font-bold !text-[#080808]"><CheckCircle2 size={16} className="!text-[#b18a45]"/> Prochaine étape</div><p className="mt-2 text-xs leading-5 !text-black/50">Créer le premier numéro dans le studio éditorial, puis connecter Stripe pour suivre les ventes et les renouvellements automatiquement.</p></div>
         <div className="mt-4 flex items-center gap-2 text-xs !text-black/35"><CalendarDays size={14}/> {lastUpdated ? `Données actualisées à ${lastUpdated.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}` : "En attente des données"}</div>
       </section>
     </div>
-    <section className="rounded-[28px] border border-black/10 !bg-white p-5 sm:p-7">
+    <section className="rounded-[26px] border border-black/[0.07] !bg-white p-5 shadow-[0_12px_36px_rgba(15,15,15,.035)] sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3"><div><div className="text-[10px] font-bold uppercase tracking-[0.2em] !text-[#c8a45d]">Studio éditorial</div><h2 className="mt-2 text-xl font-black !text-[#080808]">Gestion des éditions</h2><p className="mt-1 text-xs !text-black/45">Importez un PDF, préparez un numéro et contrôlez sa publication.</p></div><button onClick={startNewIssue} className="inline-flex items-center gap-2 rounded-full !bg-[#080808] px-4 py-2.5 text-xs font-bold !text-white"><Plus size={15}/> Nouvelle édition</button></div>
       {issueError && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{issueError}</p>}
       <form onSubmit={saveIssue} className="mt-5 grid gap-3 rounded-2xl !bg-[#f7f6f2] p-4 sm:grid-cols-2">

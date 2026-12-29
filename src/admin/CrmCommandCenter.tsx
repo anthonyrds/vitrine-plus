@@ -6,7 +6,7 @@ type Lead = { id:string; name:string; company:string; email:string; phone:string
 type Payload = { success:boolean; metrics:{active_leads:number; hot_leads:number; overdue_tasks:number; due_today:number; open_tasks:number; pipeline_value:number; won_value:number}; leads:Lead[]; tasks:Task[]; automations:{id:string;name:string;description:string;trigger:string;action:string;enabled:boolean;guardrail:string}[]; message?:string };
 const money=(n:number)=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n||0);
 const date=(v:string)=>v?new Date(v.length===10?`${v}T12:00:00`:v).toLocaleDateString("fr-FR",{day:"2-digit",month:"short"}):"À planifier";
-const panel="rounded-[26px] border border-black/10 bg-white p-5 sm:p-6";
+const panel="rounded-[26px] border border-black/[0.07] bg-white p-5 shadow-[0_12px_36px_rgba(15,15,15,.035)] sm:p-6";
 const button="inline-flex items-center justify-center gap-2 rounded-full bg-[#080808] px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40";
 export default function CrmCommandCenter(){
  const [data,setData]=useState<Payload|null>(null);const [loading,setLoading]=useState(true);const [busy,setBusy]=useState(false);const [notice,setNotice]=useState("");const [error,setError]=useState(false);const [title,setTitle]=useState("");const [description,setDescription]=useState("");const [due,setDue]=useState(new Date().toISOString().slice(0,10));const [priority,setPriority]=useState<Task["priority"]>("normal");const [showForm,setShowForm]=useState(false);

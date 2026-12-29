@@ -41,6 +41,13 @@ jobs:
           set net:max-retries 2
           set net:reconnect-interval-base 5
           cd /public
-          mirror --reverse --verbose --exclude-glob vitrine-mail-config.php --exclude-glob grand-plus-winner.json dist/ .
+          mirror --reverse --verbose \
+            --exclude-glob ".data/**" \
+            --exclude-glob "vitrine-data/**" \
+            --exclude-glob "journal/issues/private/**" \
+            --exclude-glob "stripe-config.php" \
+            --exclude-glob "vitrine-mail-config.php" \
+            --exclude-glob "grand-plus-winner.json" \
+            dist/ .
           bye
           EOF

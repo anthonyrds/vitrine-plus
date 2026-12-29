@@ -4,6 +4,7 @@ import AdminCommerce from "../admin/AdminCommerce";
 import JournalDashboard from "../admin/JournalDashboard";
 import CrmMarketing from "../admin/CrmMarketing";
 import CrmCommandCenter from "../admin/CrmCommandCenter";
+import AudienceDashboard from "../admin/AudienceDashboard";
 
 import {
   Activity,
@@ -576,8 +577,13 @@ export default function AdminDashboard() {
     ],
     [
       "stats",
-      "Statistiques",
+      "Statistiques commerciales",
       BarChart3,
+    ],
+    [
+      "audience",
+      "Audience du site",
+      Activity,
     ],
     [
       "journal",
@@ -603,14 +609,14 @@ export default function AdminDashboard() {
       ========================================================= */}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-[270px] border-r border-white/10 !bg-[#080808] !text-white transition-transform duration-300 ${
+        className={`fixed inset-y-0 left-0 z-50 w-[286px] border-r border-white/10 !bg-[#090909] shadow-[18px_0_60px_rgba(0,0,0,.12)] !text-white transition-transform duration-300 ${
           mobileMenu
             ? "translate-x-0"
             : "-translate-x-full lg:translate-x-0"
         }`}
       >
         <div className="flex h-full flex-col p-5">
-          <div className="flex items-center justify-between px-2 py-3">
+          <div className="flex items-center justify-between border-b border-white/10 px-2 pb-6 pt-3">
             <div className="text-2xl font-black tracking-[-0.06em] !text-white">
               Vitrine
               <span className="!text-[#c8a45d]">
@@ -633,26 +639,29 @@ export default function AdminDashboard() {
             Cockpit commercial
           </div>
 
-          <nav className="mt-3 grid gap-1">
-            {menu.map(
-              ([key, label, Icon]) => (
+          <nav aria-label="Administration" className="mt-5 min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
+            {menu.map(([key, label, Icon], index) => (
+              <div key={key}>
+                {[0, 1, 4, 5, 7, 9, 10].includes(index) && (
+                  <div className={`px-3 pb-2 text-[9px] font-bold uppercase tracking-[0.2em] !text-white/30 ${index === 0 ? "pt-0" : "pt-5"}`}>
+                    {index === 0 ? "Pilotage" : index === 1 ? "Commercial" : index === 4 ? "Fidélisation" : index === 5 ? "E-commerce" : index === 7 ? "Marketing & croissance" : index === 9 ? "Analyse" : "Édition"}
+                  </div>
+                )}
                 <button
-                  key={key}
                   type="button"
-                  onClick={() =>
-                    navigate(key)
-                  }
-                  className={`flex items-center gap-3 rounded-2xl px-3.5 py-3 text-left text-sm font-semibold transition ${
+                  onClick={() => navigate(key)}
+                  aria-current={section === key ? "page" : undefined}
+                  className={`group flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-[13px] font-semibold transition-all ${
                     section === key
-                      ? "!bg-white !text-[#080808]"
-                      : "!text-white/55 hover:!bg-white/5 hover:!text-white"
+                      ? "!bg-[#c8a45d] !text-[#090909] shadow-[0_6px_20px_rgba(200,164,93,.16)]"
+                      : "!text-white/55 hover:!translate-x-0.5 hover:!bg-white/[0.06] hover:!text-white"
                   }`}
                 >
-                  <Icon size={18} />
+                  <Icon size={17} />
                   {label}
                 </button>
-              ),
-            )}
+              </div>
+            ))}
           </nav>
 
           <div className="mt-auto grid gap-2 border-t border-white/10 pt-5">
@@ -687,9 +696,9 @@ export default function AdminDashboard() {
           MAIN
       ========================================================= */}
 
-      <main className="min-h-screen lg:ml-[270px]">
-        <header className="sticky top-0 z-40 border-b border-black/10 !bg-[#f5f5f3]/90 backdrop-blur-xl">
-          <div className="flex h-[74px] items-center justify-between px-5 sm:px-8 lg:px-10">
+      <main className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,rgba(200,164,93,.08),transparent_34%),#f7f7f5] lg:ml-[286px]">
+        <header className="sticky top-0 z-40 border-b border-black/[0.06] !bg-white/85 backdrop-blur-xl">
+          <div className="flex h-[78px] items-center justify-between px-5 sm:px-8 lg:px-10">
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -702,8 +711,8 @@ export default function AdminDashboard() {
               </button>
 
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-[0.24em] !text-black/35">
-                  Administration privée
+                <div className="text-[9px] font-bold uppercase tracking-[0.24em] !text-[#a17f43]">
+                  Vitrine+ · Espace de direction
                 </div>
 
                 <div className="mt-1 text-lg font-extrabold tracking-[-0.03em] !text-[#080808]">
@@ -716,8 +725,10 @@ export default function AdminDashboard() {
                       : section ===
                           "stats"
                         ? "Statistiques"
-                        : section === "journal"
-                          ? "Le Journal Vitrine+"
+                        : section === "audience"
+                          ? "Audience du site"
+                          : section === "journal"
+                            ? "Le Journal Vitrine+"
                           : section === "marketing"
                             ? "Campagnes e-mail"
                             : section === "growth"
@@ -744,14 +755,18 @@ export default function AdminDashboard() {
                 Actualiser
               </button>
 
-              <div className="flex h-9 w-9 items-center justify-center rounded-full !bg-[#080808] text-xs font-black !text-[#c8a45d]">
+              <div className="hidden items-center gap-2 rounded-full border border-black/[0.07] bg-white px-3 py-2 sm:flex">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="text-[10px] font-semibold text-black/55">Espace sécurisé</span>
+              </div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-full !bg-[#090909] text-xs font-black !text-[#c8a45d] shadow-sm">
                 V+
               </div>
             </div>
           </div>
         </header>
 
-        <div className="mx-auto max-w-[1500px] px-5 py-7 sm:px-8 lg:px-10 lg:py-10">
+        <div className="mx-auto max-w-[1600px] px-5 py-7 sm:px-8 lg:px-10 lg:py-10">
           {toast && (
             <div className="mb-5 flex items-center justify-between rounded-2xl border border-[#c8a45d]/30 !bg-[#c8a45d]/10 px-4 py-3 text-sm font-semibold !text-[#080808]">
               <span>{toast}</span>
@@ -848,6 +863,8 @@ export default function AdminDashboard() {
             <JournalDashboard />
           ) : section === "marketing" ? (
             <CrmMarketing />
+          ) : section === "audience" ? (
+            <AudienceDashboard />
           ) : section === "growth" ? (
             <CrmCommandCenter />
           ) : (
@@ -979,27 +996,37 @@ function Dashboard({
       : 0;
 
   return (
-    <div className="grid gap-8">
-      <div>
-        <div className="text-[10px] font-bold uppercase tracking-[0.28em] !text-[#c8a45d]">
-          Vitrine+ / Commercial
-        </div>
+    <div className="grid gap-7">
+      <section className="relative overflow-hidden rounded-[30px] border border-black/[0.06] bg-white p-6 shadow-[0_16px_50px_rgba(15,15,15,.045)] sm:p-9">
+        <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full border-[36px] border-[#c8a45d]/[0.07]" />
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.24em] !text-[#a17f43]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#c8a45d]" />
+              Vitrine+ / Direction commerciale
+            </div>
 
-        <h1 className="mt-3 text-4xl font-black tracking-[-0.06em] !text-[#080808] sm:text-6xl">
-          Pilotez votre
+        <h1 className="mt-4 max-w-3xl text-4xl font-black leading-[0.98] tracking-[-0.065em] !text-[#090909] sm:text-6xl">
+          La vision claire.
           <br />
-          activité.
+          <span className="!text-[#b18d4f]">L'action maîtrisée.</span>
         </h1>
 
-        <p className="mt-5 max-w-2xl text-base leading-7 !text-black/50">
+        <p className="mt-4 max-w-2xl text-sm leading-7 !text-black/50 sm:text-base">
           Un seul cockpit pour
           suivre vos prospects, vos
           rendez-vous, votre pipeline
           et votre chiffre d'affaires.
         </p>
-      </div>
+          </div>
+          <div className="relative flex flex-wrap gap-2">
+            <button type="button" onClick={() => onNavigate("prospects")} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-black/10 bg-white px-5 text-xs font-bold !text-[#090909] transition hover:border-[#c8a45d] hover:bg-[#fffaf0]"><Users size={15} /> Voir les prospects</button>
+            <button type="button" onClick={() => onNavigate("pipeline")} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#090909] px-5 text-xs font-bold !text-white transition hover:bg-[#c8a45d] hover:!text-[#090909]"><Target size={15} /> Ouvrir le pipeline</button>
+          </div>
+        </div>
+      </section>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           icon={Users}
           label="Prospects actifs"
@@ -1036,7 +1063,7 @@ function Dashboard({
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[1.35fr_.65fr]">
-        <div className="rounded-[30px] border border-black/10 !bg-white p-6 sm:p-8">
+        <div className="rounded-[26px] border border-black/[0.07] !bg-white p-6 shadow-[0_12px_36px_rgba(15,15,15,.035)] sm:p-8">
           <div className="flex items-center justify-between gap-4">
             <div>
               <div className="text-[10px] font-bold uppercase tracking-[0.18em] !text-black/35">
@@ -1081,7 +1108,7 @@ function Dashboard({
           </div>
         </div>
 
-        <div className="rounded-[30px] !bg-[#080808] p-6 !text-white sm:p-8">
+        <div className="rounded-[26px] !bg-[#090909] p-6 !text-white shadow-[0_16px_40px_rgba(0,0,0,.12)] sm:p-8">
           <div className="text-[10px] font-bold uppercase tracking-[0.18em] !text-[#c8a45d]">
             À traiter
           </div>
