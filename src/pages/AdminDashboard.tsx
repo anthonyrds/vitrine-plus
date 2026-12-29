@@ -603,14 +603,14 @@ export default function AdminDashboard() {
       ========================================================= */}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-[270px] border-r border-white/10 !bg-[#080808] !text-white transition-transform duration-300 ${
+        className={`fixed inset-y-0 left-0 z-50 w-[286px] border-r border-white/10 !bg-[#090909] shadow-[18px_0_60px_rgba(0,0,0,.12)] !text-white transition-transform duration-300 ${
           mobileMenu
             ? "translate-x-0"
             : "-translate-x-full lg:translate-x-0"
         }`}
       >
         <div className="flex h-full flex-col p-5">
-          <div className="flex items-center justify-between px-2 py-3">
+          <div className="flex items-center justify-between border-b border-white/10 px-2 pb-6 pt-3">
             <div className="text-2xl font-black tracking-[-0.06em] !text-white">
               Vitrine
               <span className="!text-[#c8a45d]">
@@ -687,9 +687,9 @@ export default function AdminDashboard() {
           MAIN
       ========================================================= */}
 
-      <main className="min-h-screen lg:ml-[270px]">
-        <header className="sticky top-0 z-40 border-b border-black/10 !bg-[#f5f5f3]/90 backdrop-blur-xl">
-          <div className="flex h-[74px] items-center justify-between px-5 sm:px-8 lg:px-10">
+      <main className="min-h-screen lg:ml-[286px]">
+        <header className="sticky top-0 z-40 border-b border-black/[0.06] !bg-white/85 backdrop-blur-xl">
+          <div className="flex h-[78px] items-center justify-between px-5 sm:px-8 lg:px-10">
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -702,8 +702,8 @@ export default function AdminDashboard() {
               </button>
 
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-[0.24em] !text-black/35">
-                  Administration privée
+                <div className="text-[9px] font-bold uppercase tracking-[0.24em] !text-[#a17f43]">
+                  Vitrine+ · Espace de direction
                 </div>
 
                 <div className="mt-1 text-lg font-extrabold tracking-[-0.03em] !text-[#080808]">
@@ -744,14 +744,18 @@ export default function AdminDashboard() {
                 Actualiser
               </button>
 
-              <div className="flex h-9 w-9 items-center justify-center rounded-full !bg-[#080808] text-xs font-black !text-[#c8a45d]">
+              <div className="hidden items-center gap-2 rounded-full border border-black/[0.07] bg-white px-3 py-2 sm:flex">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="text-[10px] font-semibold text-black/55">Espace sécurisé</span>
+              </div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-full !bg-[#090909] text-xs font-black !text-[#c8a45d] shadow-sm">
                 V+
               </div>
             </div>
           </div>
         </header>
 
-        <div className="mx-auto max-w-[1500px] px-5 py-7 sm:px-8 lg:px-10 lg:py-10">
+        <div className="mx-auto max-w-[1600px] px-5 py-7 sm:px-8 lg:px-10 lg:py-10">
           {toast && (
             <div className="mb-5 flex items-center justify-between rounded-2xl border border-[#c8a45d]/30 !bg-[#c8a45d]/10 px-4 py-3 text-sm font-semibold !text-[#080808]">
               <span>{toast}</span>
