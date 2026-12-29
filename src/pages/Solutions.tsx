@@ -105,14 +105,6 @@ const faqs: [string, string][] = [
     "Travaillez-vous partout en France ?",
     "Oui. Les échanges, le cadrage et le suivi peuvent être réalisés à distance avec les entreprises partout en France.",
   ],
-  [
-    "Comment fonctionne l’offre Black Friday ?",
-    "Du 19 au 30 novembre 2026 inclus, les nouveaux clients bénéficient de 40 % de remise sur les prix affichés des offres START, GROW et SCALE. L’offre n’est pas cumulable avec une autre promotion.",
-  ],
-  [
-    "La remise concerne-t-elle V+ Care ?",
-    "Non. La remise Black Friday concerne uniquement les offres START, GROW et SCALE. Les abonnements et prestations récurrentes V+ Care restent aux tarifs habituels.",
-  ],
 ];
 
 export default function Solutions() {
