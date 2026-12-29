@@ -537,12 +537,6 @@ function source_leads(): array
     |--------------------------------------------------------------------------
     */
 
-    $bookings =
-        read_json(
-            BOOKINGS_FILE,
-            []
-        );
-
     if (is_array($bookings)) {
         foreach ($bookings as $item) {
             if (!is_array($item)) {
@@ -719,15 +713,61 @@ if ($method === 'GET') {
         $crm = [];
     }
 
-    $prospects =
-        array_map(
-            fn(array $prospect) =>
-                enrich(
-                    $prospect,
-                    $crm
-                ),
-            source_leads()
-        );
+    // Même base que le Cockpit de croissance : sources entrantes + dossiers CRM
+    // déjà enregistrés + rendez-vous. Les fichiers sources restent en lecture seule.
+    $leadRows = source_leads();
+
+    foreach ($crm as $crmId => $crmProspect) {
+        if (!is_array($crmProspect)) {
+            continue;
+        }
+
+        $crmId = (string) ($crmProspect['id'] ?? $crmId);
+        if ($crmId === '') {
+            continue;
+        }
+
+        if (!isset($leadRows[$crmId])) {
+            $leadRows[$crmId] = array_merge(
+                ['id' => $crmId, 'source' => (string) ($crmProspect['source'] ?? 'manual')],
+                $crmProspect
+            );
+        }
+    }
+
+    $bookings = read_json(BOOKINGS_FILE, []);
+    if (is_array($bookings)) {
+        foreach ($bookings as $booking) {
+            if (!is_array($booking)) {
+                continue;
+            }
+
+            $rawBookingId = (string) ($booking['reference'] ?? $booking['id'] ?? '');
+            if ($rawBookingId === '') {
+                $rawBookingId = hash('sha256', json_encode($booking) ?: '');
+            }
+
+            $bookingId = 'booking-' . $rawBookingId;
+            $leadRows[$bookingId] = array_merge(
+                $booking,
+                $crm[$bookingId] ?? [],
+                [
+                    'id' => $bookingId,
+                    'source' => 'booking',
+                    'created_at' => (string) ($booking['created_at'] ?? ''),
+                    'name' => (string) ($booking['name'] ?? ''),
+                    'company' => (string) ($booking['company'] ?? ''),
+                    'email' => (string) ($booking['email'] ?? ''),
+                    'phone' => (string) ($booking['phone'] ?? ''),
+                ]
+            );
+        }
+    }
+
+    $prospects = array_values(array_map(
+        fn(array $prospect) => enrich($prospect, $crm),
+        $leadRows
+    ));
 
     usort(
         $prospects,
@@ -769,8 +809,17 @@ if ($method === 'GET') {
     ];
 
     $stats = [
+        // Le KPI de la vue d'ensemble reprend exactement la définition du cockpit :
+        // dossiers ouverts, hors gagnés/perdus/refusés et demandes à ne plus contacter.
         'prospects' =>
-            count($prospects),
+            count(array_filter(
+                $prospects,
+                fn($p) => !in_array(
+                    ($p['status'] ?? 'new'),
+                    ['won', 'lost', 'refused', 'do_not_contact'],
+                    true
+                )
+            )),
 
         'new' =>
             count(
