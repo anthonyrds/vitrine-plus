@@ -18,6 +18,7 @@ import {
 import { Link } from "react-router-dom";
 
 import SEO from "../components/SEO";
+import { trackConversion } from "../lib/analytics";
 import SectionLabel from "../components/SectionLabel";
 
 type Slot = {
@@ -373,6 +374,7 @@ export default function Booking() {
         );
       }
 
+      trackConversion("booking_submit");
       setConfirmation({
         reference:
           data.reference,
@@ -607,11 +609,12 @@ export default function Booking() {
                           onClick={() =>
                             setDate(item)
                           }
-                         className={`rounded-2xl px-4 py-3 text-left text-sm font-semibold capitalize transition ${
-  date === item
-    ? "!bg-[#080808] !text-white"
-    : "bg-white text-black hover:bg-black/5"
-}`}
+                          aria-pressed={date === item}
+                          className={`min-h-12 w-full rounded-2xl border px-4 py-3 text-left text-sm font-bold capitalize !opacity-100 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8a45d] ${
+                            date === item
+                              ? "!border-[#080808] !bg-[#080808] !text-white shadow-md"
+                              : "!border-black/15 !bg-white !text-[#080808] hover:!border-[#c8a45d] hover:!bg-[#fffaf0]"
+                          }`}
                         >
                           {formatDate(item)}
                         </button>
