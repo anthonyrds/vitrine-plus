@@ -3,8 +3,8 @@ import { Mail, Send, ShieldCheck, RefreshCw, AlertTriangle } from "lucide-react"
 
 type Campaign = { id:string; subject:string; created_at:string; sent:number; failed:number; status:string };
 type Info = { eligible_count:number; campaigns:Campaign[]; smtp_configured:boolean };
-const panel="rounded-[26px] border border-black/10 bg-white p-5 sm:p-7";
-const input="w-full rounded-2xl bg-[#f5f5f3] px-4 py-3 text-sm text-[#080808] outline-none";
+const panel="rounded-[26px] border border-black/[0.07] bg-white p-5 shadow-[0_12px_36px_rgba(15,15,15,.035)] sm:p-7";
+const input="w-full rounded-xl border border-black/[0.08] bg-[#fafaf8] px-4 py-3 text-sm text-[#080808] outline-none transition focus:border-[#c8a45d] focus:ring-2 focus:ring-[#c8a45d]/15";
 export default function CrmMarketing(){
  const [info,setInfo]=useState<Info>({eligible_count:0,campaigns:[],smtp_configured:false});const [subject,setSubject]=useState("");const [content,setContent]=useState("");const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");const [error,setError]=useState(false);
  async function refresh(){try{const r=await fetch(`/crm-marketing-api.php?ts=${Date.now()}`,{cache:"no-store",credentials:"same-origin"});if(r.status===401){window.location.href="/grand-plus-admin.php";return;}const j=await r.json();if(!r.ok||!j.success)throw new Error(j.message||"Chargement impossible");setInfo(j);}catch(e){setError(true);setMessage(e instanceof Error?e.message:"Erreur");}}
