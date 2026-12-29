@@ -5,6 +5,9 @@ on:
     branches:
       - refonte-complete-admin-site
       - ameliorations-journal-boutique-cadeaux
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -24,3 +27,11 @@ jobs:
         run: npm ci
       - name: Build application
         run: npm run build
+      - name: PHP syntax checks
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli
+          php -l public/giftcard-mailer.php
+          php -l public/shop-api.php
+          php -l public/stripe-webhook.php
+          php -l public/journal-reader.php
