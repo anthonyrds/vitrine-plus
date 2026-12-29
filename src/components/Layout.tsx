@@ -8,7 +8,7 @@ const nav: [string, string][] = [
   ["/boutique", "Boutique"],
   ["/creation-site-internet", "Création de site"],
   ["/services", "Services"],
-  ["vitrineplus.fr/journal", "Le Journal"],
+  ["/journal", "Le Journal"],
   ["/solutions", "Nos Tarifs"],
   ["/a-propos", "À propos"],
 ];
