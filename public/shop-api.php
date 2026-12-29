@@ -231,6 +231,21 @@ $input=json_decode(file_get_contents('php://input')?:'{}',true);
 if (!is_array($input)) reply(['success'=>false,'message'=>'Requête invalide.'],400);
 $action=clean_text($input['action']??'',60);
 
+if ($method==='POST' && $action==='giftcard_validate') {
+  $code=strtoupper(clean_text($input['code']??'',40));
+  $subtotal=(float)($input['subtotal']??0);
+  if($code===''||$subtotal<=0) reply(['success'=>false,'message'=>'Saisissez un code cadeau et vérifiez le montant de votre panier.'],422);
+  $found=null;
+  foreach($shop['giftcards'] as $g) if(is_array($g)&&strtoupper((string)($g['code']??''))===$code){$found=$g;break;}
+  if(!$found||($found['status']??'')!=='issued') reply(['success'=>false,'message'=>'Ce code cadeau est inconnu, non émis ou déjà utilisé.'],404);
+  $expiry=(string)($found['expires_at']??'');
+  if($expiry!==''&&$expiry<date('Y-m-d')) reply(['success'=>false,'message'=>'Ce bon cadeau a expiré.'],410);
+  $reservedUntil=(string)($found['reserved_until']??'');
+  if(!empty($found['reserved_by'])&&$reservedUntil>date(DATE_ATOM)) reply(['success'=>false,'message'=>'Ce bon cadeau est actuellement réservé pour une autre commande.'],409);
+  $remaining=isset($found['remaining_balance'])?(float)$found['remaining_balance']:(float)($found['amount']??0);
+  if($remaining<=0) reply(['success'=>false,'message'=>'Le solde de ce bon cadeau est épuisé.'],409);
+  reply(['success'=>true,'code'=>$code,'remaining'=>round($remaining,2),'discount'=>round(min($remaining,$subtotal),2)]);
+}
 if ($action==='order_create') {
   $customer=is_array($input['customer']??null)?$input['customer']:[];
   $delivery=is_array($input['delivery']??null)?$input['delivery']:[];
@@ -255,18 +270,37 @@ if ($action==='order_create') {
     }
   }
   if (!$lines) reply(['success'=>false,'message'=>'Votre panier ne contient plus de produit disponible.'],409);
-  // Le paiement carte est initialisé séparément via stripe-checkout.php après création de la commande.
-  $ref=make_ref('VP'); $order=[
-    'id'=>bin2hex(random_bytes(12)),'reference'=>$ref,'created_at'=>date(DATE_ATOM),
-    'status'=>'awaiting_payment','payment_status'=>'unpaid',
-    'customer'=>['name'=>$name,'email'=>$email,'phone'=>$phone,'company'=>clean_text($customer['company']??'',160),
-      'address'=>$address,'address2'=>$address2,'postal_code'=>$postal,'city'=>$city,'country'=>clean_text($delivery['country']??'France',80)],
+  $giftCode=strtoupper(clean_text($input['giftcard_code']??'',40)); $giftDiscount=0; $giftcardId='';
+  if($giftCode!==''){
+    foreach($shop['giftcards'] as $index=>$g){
+      if(!is_array($g)||strtoupper((string)($g['code']??''))!==$giftCode)continue;
+      if(($g['status']??'')!=='issued')reply(['success'=>false,'message'=>'Ce bon cadeau n’est plus disponible.'],409);
+      $expiry=(string)($g['expires_at']??'');if($expiry!==''&&$expiry<date('Y-m-d'))reply(['success'=>false,'message'=>'Ce bon cadeau a expiré.'],410);
+      $reservedUntil=(string)($g['reserved_until']??'');
+      if(!empty($g['reserved_by'])&&$reservedUntil>date(DATE_ATOM))reply(['success'=>false,'message'=>'Ce bon cadeau est réservé pour une autre commande.'],409);
+      $remaining=isset($g['remaining_balance'])?(float)$g['remaining_balance']:(float)($g['amount']??0);
+      if($remaining<=0)reply(['success'=>false,'message'=>'Le solde du bon cadeau est épuisé.'],409);
+      $giftDiscount=round(min($remaining,$subtotal),2);$giftcardId=(string)($g['id']??'');
+      $shop['giftcards'][$index]['reserved_by']='PENDING-'.$giftCode;
+      $shop['giftcards'][$index]['reserved_until']=date(DATE_ATOM,strtotime('+30 minutes'));
+      break;
+    }
+    if($giftcardId==='')reply(['success'=>false,'message'=>'Code cadeau invalide.'],404);
+  }
+  $ref=make_ref('VP'); $orderId=bin2hex(random_bytes(12));
+  if($giftcardId!==''){
+    foreach($shop['giftcards'] as &$g)if(($g['id']??'')===$giftcardId){$g['reserved_by']=$ref;$g['reserved_until']=date(DATE_ATOM,strtotime('+30 minutes'));break;}unset($g);
+  }
+  $total=round(max(0,$subtotal-$giftDiscount),2);
+  $order=[
+    'id'=>$orderId,'reference'=>$ref,'created_at'=>date(DATE_ATOM),'status'=>'awaiting_payment','payment_status'=>'unpaid',
+    'customer'=>['name'=>$name,'email'=>$email,'phone'=>$phone,'company'=>clean_text($customer['company']??'',160),'address'=>$address,'address2'=>$address2,'postal_code'=>$postal,'city'=>$city,'country'=>clean_text($delivery['country']??'France',80)],
     'delivery'=>['method'=>$methodDelivery,'address'=>$address,'address2'=>$address2,'postal_code'=>$postal,'city'=>$city,'country'=>clean_text($delivery['country']??'France',80),'relay'=>clean_text($delivery['relay']??'',250)],
-    'items'=>$lines,'subtotal'=>round($subtotal,2),'shipping'=>0,'total'=>round($subtotal,2),
+    'items'=>$lines,'subtotal'=>round($subtotal,2),'giftcard_code'=>$giftCode,'giftcard_id'=>$giftcardId,'giftcard_discount'=>$giftDiscount,'shipping'=>0,'total'=>$total,
     'note'=>clean_text($input['note']??'',1500)
   ];
   $shop['orders'][]=$order; save_shop($shop);
-  reply(['success'=>true,'reference'=>$ref,'confirmation_email_sent'=>false,'email_message'=>'Commande créée. Redirection vers le paiement sécurisé.'],201);
+  reply(['success'=>true,'reference'=>$ref,'total'=>$total,'giftcard_discount'=>$giftDiscount,'confirmation_email_sent'=>false,'email_message'=>'Commande créée. Redirection vers le paiement sécurisé.'],201);
 }
 if ($action==='giftcard_order') {
   $name=clean_text($input['name']??'',160); $email=strtolower(clean_text($input['email']??'',254)); $amount=(float)($input['amount']??0);
