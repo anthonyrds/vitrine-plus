@@ -51,7 +51,7 @@ export default function MentionsLegales() {
               <p>
                 <strong className="text-[#171717]">Responsable de
                 publication :</strong>{" "}
-                Anthony Romagnoli
+                Anthony Radduso
               </p>
 
               <p>
@@ -162,8 +162,16 @@ export default function MentionsLegales() {
           </section>
 
           <section className="rounded-[1.5rem] border border-black/[0.06] p-7 md:p-10">
+            <h2 className="text-2xl font-semibold">5. Mesure d’audience</h2>
+            <div className="mt-6 space-y-4 text-sm leading-7 text-neutral-600 md:text-base">
+              <p>La mesure d’audience facultative est activée uniquement après votre accord. Elle permet de comptabiliser les pages consultées, les sessions, les visiteurs uniques pseudonymisés et les sources de trafic afin d’améliorer le site.</p>
+              <p>Vous pouvez refuser cette mesure depuis le bandeau de choix présenté sur le site. Aucun identifiant de mesure n’est créé avant votre accord et aucune adresse IP n’est enregistrée par cet outil.</p>
+            </div>
+          </section>
+
+          <section className="rounded-[1.5rem] border border-black/[0.06] p-7 md:p-10">
             <h2 className="text-2xl font-semibold">
-              5. Liens hypertextes
+              6. Liens hypertextes
             </h2>
 
             <div className="mt-6 space-y-4 text-sm leading-7 text-neutral-600 md:text-base">

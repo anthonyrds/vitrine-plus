@@ -1,9 +1,9 @@
-type CheckoutKind = "shop_order" | "gift_card" | "journal_subscription" | "maintenance_subscription" | "service_payment";
+type CheckoutKind = "shop_order" | "gift_card" | "journal_subscription" | "maintenance_subscription" | "service_subscription" | "service_payment";
 type CheckoutPayload = {
   kind: CheckoutKind;
   reference?: string;
   email?: string;
-  plan?: "care" | "growth" | "performance";
+  plan?: string;
   service_type?: "website_deposit" | "website_balance";
   order_reference?: string;
   amount_cents?: number;

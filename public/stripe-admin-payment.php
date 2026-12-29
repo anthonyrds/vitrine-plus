@@ -13,8 +13,8 @@ if(!function_exists('curl_init')||!str_starts_with($key,$mode==='test'?'sk_test_
 $in=json_decode(file_get_contents('php://input')?:'{}',true); if(!is_array($in)) out(['success'=>false,'message'=>'Requête invalide.'],400);
 $amount=(int)($in['amount_cents']??0); $email=filter_var((string)($in['email']??''),FILTER_VALIDATE_EMAIL);
 $ref=preg_replace('/[^A-Za-z0-9_-]/','',(string)($in['order_reference']??'')); $type=(string)($in['service_type']??'');
-if($amount<100||$amount>100000000||!$email||$ref===''||!in_array($type,['website_deposit','website_balance'],true)) out(['success'=>false,'message'=>'Référence, montant ou e-mail invalide.'],422);
-$desc=trim((string)($in['description']??($type==='website_deposit'?'Acompte création de site':'Solde création de site')));
+if($amount<100||$amount>100000000||!$email||$ref===''||!in_array($type,['website_deposit','website_balance','other_service'],true)) out(['success'=>false,'message'=>'Référence, montant ou e-mail invalide.'],422);
+$desc=trim((string)($in['description']??($type==='website_deposit'?'Acompte création de site':($type==='website_balance'?'Solde création de site':'Prestation Vitrine+'))));
 if(strlen($desc)>120) out(['success'=>false,'message'=>'Description trop longue.'],422);
 $base=rtrim((string)($c['base_url']??'https://vitrineplus.fr'),'/');
 $data=['mode'=>'payment','line_items'=>[['price_data'=>['currency'=>'eur','product_data'=>['name'=>$desc.' — '.$ref],'unit_amount'=>$amount],'quantity'=>1]],'customer_email'=>$email,'client_reference_id'=>$ref,'metadata'=>['kind'=>'service_payment','service_type'=>$type,'order_reference'=>$ref,'description'=>$desc],'success_url'=>$base.'/paiement-confirme?session_id={CHECKOUT_SESSION_ID}','cancel_url'=>$base.'/paiement-annule','locale'=>'fr'];

@@ -108,12 +108,20 @@ export default function Services() {
               SEO, structure, contenu, performance, visibilité et conversion.
             </p>
 
-            <Link
-              to="/audit"
-              className="mt-7 inline-flex rounded-full bg-[#080808] px-5 py-3 text-sm font-bold !text-white transition hover:bg-[#c8a45d] hover:!text-[#080808]"
-            >
-              Réaliser mon audit gratuit
-            </Link>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link
+                to="/audit"
+                className="inline-flex rounded-full bg-[#080808] px-5 py-3 text-sm font-bold !text-white transition hover:bg-[#c8a45d] hover:!text-[#080808]"
+              >
+                Réaliser mon audit gratuit
+              </Link>
+              <Link
+                to="/abonnements"
+                className="inline-flex rounded-full border border-black/15 px-5 py-3 text-sm font-bold text-[#080808] transition hover:bg-black/5"
+              >
+                Découvrir les abonnements
+              </Link>
+            </div>
           </div>
         </div>
       </section>

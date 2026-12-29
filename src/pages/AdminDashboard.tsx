@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import AdminCommerce from "../admin/AdminCommerce";
 import JournalDashboard from "../admin/JournalDashboard";
+import RevenueCenter from "../admin/RevenueCenter";
+import AudienceDashboard from "../admin/AudienceDashboard";
 
 import {
   Activity,
@@ -250,6 +252,9 @@ function sourceLabel(source: string) {
 
     case "contact":
       return "Contact";
+
+    case "stripe":
+      return "Client Stripe";
 
     default:
       return "Manuel";
@@ -563,8 +568,18 @@ export default function AdminDashboard() {
     ],
     [
       "stats",
-      "Statistiques",
+      "Statistiques CRM",
       BarChart3,
+    ],
+    [
+      "audience",
+      "Audience par page",
+      Activity,
+    ],
+    [
+      "revenue",
+      "Revenus & Stripe",
+      CircleDollarSign,
     ],
     [
       "journal",
@@ -703,7 +718,11 @@ export default function AdminDashboard() {
                       : section ===
                           "stats"
                         ? "Statistiques"
-                        : section === "journal"
+                        : section === "audience"
+                          ? "Audience par page"
+                          : section === "revenue"
+                            ? "Revenus & abonnements Stripe"
+                            : section === "journal"
                           ? "Le Journal Vitrine+"
                           : section ===
                             "calendar"
@@ -829,6 +848,10 @@ export default function AdminDashboard() {
             <AdminCommerce />
           ) : section === "journal" ? (
             <JournalDashboard />
+          ) : section === "revenue" ? (
+            <RevenueCenter />
+          ) : section === "audience" ? (
+            <AudienceDashboard />
           ) : (
             <Stats data={data} />
           )}
