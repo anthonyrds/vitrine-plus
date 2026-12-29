@@ -1029,7 +1029,7 @@ function Dashboard({
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           icon={Users}
-          label="Prospects enregistrés"
+          label="Prospects actifs"
           value={String(data.stats.prospects)}
         />
 
