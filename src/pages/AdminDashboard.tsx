@@ -682,7 +682,7 @@ export default function AdminDashboard() {
             </a>
 
             <a
-              href="/grand-plus-admin.php?logout=1"
+              href="/"
               className="flex items-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-semibold !text-white/55 hover:!bg-white/5 hover:!text-white"
             >
               <LogOut size={18} />
@@ -1029,12 +1029,8 @@ function Dashboard({
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           icon={Users}
-          label="Prospects actifs"
-          value={String(
-            data.stats.prospects -
-              data.stats.won -
-              data.stats.lost,
-          )}
+          label="Prospects enregistrés"
+          value={String(data.stats.prospects)}
         />
 
         <MetricCard
