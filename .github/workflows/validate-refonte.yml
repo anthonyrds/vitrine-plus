@@ -31,6 +31,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y php-cli
+          php -l public/crm-api.php
           php -l public/giftcard-mailer.php
           php -l public/shop-api.php
           php -l public/stripe-webhook.php

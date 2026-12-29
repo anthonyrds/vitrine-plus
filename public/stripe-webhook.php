@@ -24,7 +24,24 @@ if($type==='checkout.session.completed' && (($o['payment_status']??'')==='paid' 
    $shop=readj(SHOP,['orders'=>[],'giftcards'=>[]]);
    $bucket=$kind==='shop_order'?'orders':'giftcards';
    foreach($shop[$bucket]??[] as &$row) if(($row['reference']??'')===$ref){
-     if($kind==='shop_order'){$row['payment_status']='paid';$row['status']='processing';}
+     if($kind==='shop_order'){
+       $row['payment_status']='paid';$row['status']='processing';
+       $giftId=(string)($row['giftcard_id']??'');
+       if($giftId!==''){
+         foreach($shop['giftcards'] as &$gift){
+           if(($gift['id']??'')!==$giftId)continue;
+           $balance=isset($gift['remaining_balance'])?(float)$gift['remaining_balance']:(float)($gift['amount']??0);
+           $balance=max(0,round($balance-(float)($row['giftcard_discount']??0),2));
+           $gift['remaining_balance']=$balance;
+           $gift['last_used_at']=$now;
+           $gift['last_order_reference']=$ref;
+           unset($gift['reserved_by'],$gift['reserved_until']);
+           if($balance<=0)$gift['status']='redeemed';
+           break;
+         }
+         unset($gift);
+       }
+     }
      else {
        $row['paid_at']=$now;
        vp_issue_giftcard($row);
