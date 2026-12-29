@@ -49,10 +49,21 @@ function ProductCard({ product, add }: { product: ShopProduct; add: (p: ShopProd
     </article>
   );
 }
+
+function AddedToCartNotice({product,onClose}:{product:ShopProduct;onClose:()=>void}) {
+  return <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-label="Article ajouté au panier">
+    <div className="w-full max-w-md rounded-[1.7rem] bg-white p-7 shadow-2xl">
+      <div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-full bg-[#f7f3e9] text-[#92713a]"><CheckCircle2 size={22}/></span><div><h2 className="text-xl font-black">Article ajouté au panier</h2><p className="mt-1 text-sm text-black/50">{product.name}</p></div></div>
+      <div className="mt-6 grid gap-2 sm:grid-cols-2"><Link to="/panier" onClick={onClose} className="rounded-full bg-[#090909] px-5 py-3 text-center text-sm font-bold text-white">Accéder au panier</Link><button type="button" onClick={onClose} className="rounded-full border border-black/15 px-5 py-3 text-sm font-bold text-black">Continuer mes achats</button></div>
+    </div>
+  </div>;
+}
+
 export function ShopHome() {
   const { products, loading, error } = useStoreData();
   const [cart,setCart] = useState<CartLine[]>(readCart);
-  const add=(p:ShopProduct)=>{ const next=[...cart]; const found=next.find(x=>x.product.id===p.id); if(found) found.quantity++; else next.push({product:p,quantity:1}); setCart(next); saveCart(next); };
+  const [addedProduct,setAddedProduct] = useState<ShopProduct|null>(null);
+  const add=(p:ShopProduct)=>{ const next=[...cart]; const found=next.find(x=>x.product.id===p.id); if(found) found.quantity++; else next.push({product:p,quantity:1}); setCart(next); saveCart(next); setAddedProduct(p); };
   const visible=products.filter(p=>p.status==="published");
   return <div className="bg-white pt-28">
     <section className="mx-auto max-w-7xl px-6 pb-14 pt-8 lg:px-8">
@@ -69,12 +80,14 @@ export function ShopHome() {
       </div>
       <div className="mt-20 grid gap-4 border-t border-black/10 py-10 sm:grid-cols-3"><div className="flex gap-3"><Truck className="shrink-0 text-[#9a773d]"/><div><b className="text-sm">Livraison en France</b><p className="mt-1 text-xs text-black/50">À domicile ou en point relais selon le produit.</p></div></div><div className="flex gap-3"><ShieldCheck className="shrink-0 text-[#9a773d]"/><div><b className="text-sm">Commande suivie</b><p className="mt-1 text-xs text-black/50">Chaque commande est suivie par Vitrine+.</p></div></div><div className="flex gap-3"><PackageCheck className="shrink-0 text-[#9a773d]"/><div><b className="text-sm">Emballage Vitrine+</b><p className="mt-1 text-xs text-black/50">Préparation et emballage personnalisé.</p></div></div></div>
     </section>
+    {addedProduct&&<AddedToCartNotice product={addedProduct} onClose={()=>setAddedProduct(null)}/>}
   </div>;
 }
 export function ShopCategoryPage() {
   const { categoryId } = useParams();
   const { products, loading, error } = useStoreData();
   const [cart, setCart] = useState<CartLine[]>(readCart);
+  const [addedProduct,setAddedProduct] = useState<ShopProduct|null>(null);
   const category = categories.find((item) => item.id === categoryId);
   const visible = products.filter((product) => product.status === "published" && product.category === categoryId);
 
@@ -85,6 +98,7 @@ export function ShopCategoryPage() {
     else next.push({ product, quantity: 1 });
     setCart(next);
     saveCart(next);
+    setAddedProduct(product);
   };
 
   if (!category) {
@@ -111,6 +125,7 @@ export function ShopCategoryPage() {
       {error && <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}
       {loading ? <p className="py-12 text-sm text-black/45">Chargement des produits…</p> : visible.length ? <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{visible.map((product) => <ProductCard key={product.id} product={product} add={add}/>)}</div> : <div className="mt-8 rounded-[1.5rem] border border-dashed border-black/15 bg-[#faf9f6] p-10 text-center"><ShoppingBag className="mx-auto text-[#c8a45d]" size={34}/><h3 className="mt-4 text-xl font-black">Les produits arrivent bientôt.</h3><p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-black/50">Aucun produit n’est actuellement publié dans cet univers. Retrouvez prochainement notre sélection {category.name.toLowerCase()}.</p><Link to="/boutique" className="mt-5 inline-flex rounded-full bg-[#090909] px-6 py-3 text-sm font-bold text-white">Explorer les autres catégories</Link></div>}
     </section>
+    {addedProduct&&<AddedToCartNotice product={addedProduct} onClose={()=>setAddedProduct(null)}/>}
   </div>;
 }
 
@@ -120,6 +135,7 @@ export function ShopProduct() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [cart, setCart] = useState<CartLine[]>(readCart);
+  const [addedProduct,setAddedProduct] = useState<ShopProduct|null>(null);
 
   useEffect(() => {
     let active = true;
@@ -141,12 +157,13 @@ export function ShopProduct() {
     else next.push({ product, quantity: 1 });
     setCart(next);
     saveCart(next);
+    setAddedProduct(product);
   };
 
   if (loading) return <div className="pt-40 text-center">Chargement de la fiche produit…</div>;
   if (!product) return <div className="mx-auto max-w-3xl px-6 py-40 text-center"><h1 className="text-3xl font-black">Produit introuvable</h1><p className="mt-3 text-sm text-black/50">{loadError || "Ce produit n’existe pas ou n’est plus publié."}</p><Link className="mt-5 inline-block underline" to="/boutique">Retour à la boutique</Link></div>;
 
-  return <div className="mx-auto grid max-w-6xl gap-10 px-6 pb-24 pt-36 md:grid-cols-2">
+  return <><div className="mx-auto grid max-w-6xl gap-10 px-6 pb-24 pt-36 md:grid-cols-2">
     <div className="flex aspect-square items-center justify-center overflow-hidden rounded-[2rem] bg-[#f4f3ef]">{product.image_url ? <img src={product.image_url} alt={product.name} className="h-full w-full object-cover"/> : <ShoppingBag size={70} className="text-black/20"/>}</div>
     <div className="py-4"><Link to="/boutique" className="inline-flex items-center gap-2 text-sm text-black/50"><ArrowLeft size={15}/> Boutique</Link>
       <p className="mt-10 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#9a773d]">{categories.find((category) => category.id === product.category)?.name}</p>
@@ -159,7 +176,7 @@ export function ShopProduct() {
       <button disabled={product.stock_status === "unavailable"} onClick={add} className="vp-primary-button mt-6 w-full rounded-full bg-[#080808] px-6 py-4 text-sm font-extrabold disabled:cursor-not-allowed disabled:opacity-40">{product.stock_status === "unavailable" ? "Indisponible" : "Ajouter au panier"}</button>
       <Link to="/panier" className="mt-3 block text-center text-sm font-bold underline">Voir le panier ({cart.reduce((n, item) => n + item.quantity, 0)})</Link>
     </div>
-  </div>;
+  </div>{addedProduct&&<AddedToCartNotice product={addedProduct} onClose={()=>setAddedProduct(null)}/>}</>;
 }
 export function ShopCart() {
   const [cart,setCart]=useState<CartLine[]>(readCart); const update=(next:CartLine[])=>{setCart(next);saveCart(next);};
