@@ -106,14 +106,6 @@ function vp_giftcard_pdf(array $gift): string {
 }
 
 function vp_pdf_escape(string $value): string {
-  if (function_exists('iconv')) {
-    $converted = @iconv('UTF-8', 'Windows-1252//TRANSLIT//IGNORE', $value);
-    if (is_string($converted)) $value = $converted;
-  }
-  $value = preg_replace('/[^\x20-\x7E\x80-\xFF]/', '', $value) ?? '';
-  return str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $value);
-}
-
   if(function_exists('iconv')){$converted=@iconv('UTF-8','Windows-1252//TRANSLIT//IGNORE',$value);if(is_string($converted))$value=$converted;}
   $value=preg_replace('/[^\x20-\x7E\x80-\xFF]/','',$value)??'';
   return str_replace(['\\','(',')'],['\\\\','\\(','\\)'],$value);
