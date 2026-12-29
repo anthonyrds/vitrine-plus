@@ -43,7 +43,7 @@ function ProductCard({ product, add }: { product: ShopProduct; add: (p: ShopProd
         <p className="mt-3 line-clamp-2 min-h-[3rem] text-[13px] leading-6 text-black/50">{product.short_description || "Découvrez ce produit sélectionné par Vitrine+."}</p>
         <div className="mt-auto flex items-end justify-between gap-3 border-t border-black/[0.07] pt-5">
           <div><span className="block text-[9px] font-bold uppercase tracking-[.16em] text-black/35">Prix affiché</span><span className="mt-1 block text-xl font-semibold tracking-[-.04em] text-[#111]">{euro(product.price)}</span></div>
-          <button onClick={() => add(product)} disabled={product.stock_status === "unavailable"} className="inline-flex items-center gap-2 rounded-full bg-[#080808] px-5 py-3 text-[11px] font-bold text-white transition hover:bg-[#c8a45d] hover:text-black disabled:cursor-not-allowed disabled:opacity-40">{product.stock_status === "unavailable" ? "Indisponible" : "Ajouter"}<ArrowRight size={13}/></button>
+          <button onClick={() => add(product)} disabled={product.stock_status === "unavailable"} className="inline-flex items-center gap-2 rounded-full bg-[#080808] px-5 py-3 text-[11px] font-bold text-white transition hover:bg-[#c8a45d] hover:text-black disabled:cursor-not-allowed disabled:opacity-40">{product.stock_status === "unavailable" ? "Indisponible" : "Ajouter au panier"}<ArrowRight size={13}/></button>
         </div>
       </div>
     </article>
