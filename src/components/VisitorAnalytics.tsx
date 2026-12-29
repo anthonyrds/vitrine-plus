@@ -56,8 +56,8 @@ export default function VisitorAnalytics() {
   );
   return (
     <aside className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-3xl rounded-2xl border border-black/10 bg-white p-4 shadow-2xl sm:inset-x-6 sm:bottom-6 sm:p-5" aria-label="Choix de confidentialité">
-      <p className="text-sm font-bold text-[#080808]">Mesure d’audience Vitrine+</p>
-      <p className="mt-1 text-xs leading-5 text-black/55">Avec votre accord, nous mesurons les pages consultées et les sources de visite afin d’améliorer le site. Aucun suivi d’audience n’est activé avant votre choix. Vous pouvez refuser.</p>
+      <p className="text-sm font-bold text-[#080808]">Concernant les cookies</p>
+      <p className="mt-1 text-xs leading-5 text-black/55">Vous pouvez accepter ou refuser les cookies.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button onClick={() => choose("accepted")} className="rounded-full bg-[#080808] px-4 py-2 text-xs font-bold text-white">Accepter</button>
         <button onClick={() => choose("rejected")} className="rounded-full border border-black/15 px-4 py-2 text-xs font-bold text-[#080808]">Refuser</button>
