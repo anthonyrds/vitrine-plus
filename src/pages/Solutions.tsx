@@ -87,7 +87,7 @@ const faqs: [string, string][] = [
   ],
   [
     "Combien coûte la création d’un site internet avec Vitrine+ ?",
-    "Les solutions Vitrine+ démarrent à 790 € hors promotion. Pendant l’opération Black Friday du 19 au 30 novembre 2026 inclus, une remise de 40 % s’applique aux offres START, GROW et SCALE pour les nouveaux clients. Les abonnements V+ Care ne sont pas concernés. Le prix exact dépend du périmètre, du niveau de personnalisation, des fonctionnalités et de l’accompagnement nécessaires.",
+    "Les solutions Vitrine+ démarrent à 790 € hors promotion. Le prix exact dépend du périmètre, du niveau de personnalisation, des fonctionnalités et de l’accompagnement nécessaires.",
   ],
   [
     "Le SEO est-il inclus dans les solutions ?",
@@ -184,7 +184,7 @@ export default function Solutions() {
               >
                 {plan.featured && (
                   <span className="rounded-full bg-[#c8a45d] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[.15em] text-black">
-                    La plus choisie
+                    Recommandé
                   </span>
                 )}
 
