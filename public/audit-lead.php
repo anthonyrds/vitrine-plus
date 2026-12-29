@@ -82,41 +82,6 @@ if ($score !== '' && (!is_numeric($score) || $score < 0 || $score > 100)) {
 
 /*
 |--------------------------------------------------------------------------
-| Enregistrement du lead pour le CRM
-|--------------------------------------------------------------------------
-*/
-$dataDir = __DIR__ . '/vitrine-data';
-if (!is_dir($dataDir) && !@mkdir($dataDir, 0750, true) && !is_dir($dataDir)) {
-    respond(false, 'Le stockage de votre demande est indisponible.');
-}
-$leadFile = $dataDir . '/audit-leads.json';
-$leadHandle = @fopen($leadFile, 'c+');
-if (!$leadHandle || !flock($leadHandle, LOCK_EX)) {
-    if (is_resource($leadHandle)) fclose($leadHandle);
-    respond(false, 'Impossible d’enregistrer votre demande.');
-}
-$existing = stream_get_contents($leadHandle);
-$leads = json_decode(is_string($existing) ? $existing : '[]', true);
-if (!is_array($leads)) $leads = [];
-$leads[] = [
-    'id' => bin2hex(random_bytes(12)),
-    'created_at' => date(DATE_ATOM),
-    'name' => $name,
-    'email' => strtolower($email),
-    'phone' => $phone,
-    'website' => $website,
-    'score' => $score !== '' ? (int)$score : null,
-    'recommendations' => $recommendations,
-];
-rewind($leadHandle);
-ftruncate($leadHandle, 0);
-fwrite($leadHandle, json_encode($leads, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-fflush($leadHandle);
-flock($leadHandle, LOCK_UN);
-fclose($leadHandle);
-
-/*
-|--------------------------------------------------------------------------
 | Configuration SMTP
 |--------------------------------------------------------------------------
 */

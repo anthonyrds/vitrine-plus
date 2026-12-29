@@ -1,0 +1,35 @@
+VITRINE+ — EXTENSION CRM / CAMPAGNES E-MAIL
+
+BASE DU TRAVAIL
+Cette extension est construite sur le projet d'origine vitrine-plus-projet.zip.
+Elle ne remplace pas le projet corrigé précédemment mis de côté.
+
+FICHIERS AJOUTÉS
+- src/admin/CrmMarketing.tsx : interface Campagnes e-mail.
+- public/crm-marketing-api.php : API protégée, envoi SMTP, historique et désinscription.
+- src/pages/AdminDashboard.tsx : entrée de menu et intégration du module.
+
+INSTALLATION
+1. Faire une sauvegarde complète du site et de /public/vitrine-data/.
+2. Déployer les fichiers du projet comme une mise à jour normale, sans supprimer les fichiers de données existants.
+3. NE PAS remplacer ni téléverser public/vitrine-mail-config.php ou public/stripe-config.php.
+4. Conserver le fichier public/.htaccess : il bloque déjà l'accès HTTP direct à /vitrine-data/.
+5. Vérifier dans l'espace d'administration que la section « Campagnes e-mail » apparaît.
+6. Vérifier que la configuration SMTP existante dans vitrine-mail-config.php reste valide.
+
+SÉCURITÉ ET COMPORTEMENT
+- L'API utilise la même authentification administrateur que le CRM existant.
+- Les identifiants SMTP ne sont jamais envoyés au navigateur.
+- Une campagne ne cible que les contacts dont marketing_consent est strictement true.
+- Les adresses désinscrites sont placées en liste de suppression.
+- Chaque message comporte un lien de désinscription individuel et les en-têtes List-Unsubscribe.
+- Limite de 20 destinataires par campagne pour cette première version.
+- Les données d'historique et de désinscription sont enregistrées dans public/vitrine-data/crm/marketing.json.
+- Les formulaires transactionnels existants, Stripe, boutique, Journal et données CRM existantes ne sont pas remplacés.
+
+À SAVOIR
+Le consentement doit être collecté et conservé conformément au RGPD. Les contacts sans consentement explicite restent exclus. Avant le premier envoi réel, faire un essai sur une adresse interne et contrôler la délivrabilité SMTP.
+
+VALIDATION EFFECTUÉE
+- Syntaxe PHP de crm-marketing-api.php vérifiée avec php -l.
+- La compilation TypeScript complète n'a pas pu être confirmée dans cet environnement : les dépendances npm du projet n'ont pas pu être installées intégralement (installation interrompue / types manquants). Exécuter npm ci puis npm run build dans l'environnement de développement avant déploiement.

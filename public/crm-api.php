@@ -729,22 +729,6 @@ if ($method === 'GET') {
             source_leads()
         );
 
-    // Les prospects créés manuellement et les clients issus de Stripe
-    // sont conservés dans le CRM et doivent apparaître dans la liste centrale.
-    $knownIds = array_fill_keys(
-        array_map(fn($p) => (string)($p['id'] ?? ''), $prospects),
-        true
-    );
-    foreach ($crm as $crmId => $crmProspect) {
-        if (!is_array($crmProspect)) continue;
-        $normalized = enrich($crmProspect, $crm);
-        $normalizedId = (string)($normalized['id'] ?? $crmId);
-        if ($normalizedId !== '' && !isset($knownIds[$normalizedId])) {
-            $prospects[] = $normalized;
-            $knownIds[$normalizedId] = true;
-        }
-    }
-
     usort(
         $prospects,
         fn($a, $b) =>

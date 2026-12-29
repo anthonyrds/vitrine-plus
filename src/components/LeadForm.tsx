@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { trackConversion } from "../lib/analytics";
 
 type Props = { audit?: boolean };
 
@@ -18,7 +17,6 @@ export default function LeadForm({ audit = false }: Props) {
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.message || "Erreur");
       setSent(true);
-      trackConversion("lead_submit");
       form.reset();
     } catch {
       setError("Le formulaire n’a pas pu être envoyé. Vous pouvez aussi nous écrire directement à contact@vitrineplus.fr.");

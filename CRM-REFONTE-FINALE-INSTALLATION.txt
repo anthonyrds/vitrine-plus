@@ -1,0 +1,67 @@
+VITRINE+ — CRM : COCKPIT DE CROISSANCE
+======================================
+
+BASE DE TRAVAIL
+---------------
+Cette livraison est construite sur le projet Vitrine+ d'origine fourni dans la conversation. Elle conserve l'administration existante, le CRM commercial, les formulaires, les audits, les rendez-vous, la boutique, le Journal et les connexions existantes. Elle n'utilise pas le ZIP de correctif précédent comme base.
+
+NOUVEAU MODULE
+--------------
+- src/admin/CrmCommandCenter.tsx : cockpit de croissance intégré à l'administration.
+- public/crm-operations-api.php : API serveur du cockpit.
+- src/pages/AdminDashboard.tsx : ajout de l'entrée « Cockpit de croissance ».
+
+FONCTIONS
+---------
+1. Vue de pilotage : prospects actifs, prospects prioritaires, tâches en retard, valeur du pipeline et chiffre d'affaires gagné enregistré.
+2. Scoring indicatif des prospects à partir des données déjà disponibles (coordonnées, entreprise, site, score d'audit, besoin et étape commerciale).
+3. File de tâches : création manuelle, échéances, priorités, clôture et abandon.
+4. Génération d'une tâche de suivi à partir de « prochaine action » et « date de prochaine action » déjà présentes sur une fiche prospect. La génération est idempotente pour un prospect et une date : une tâche clôturée n'est pas recréée.
+5. Garde-fous : authentification existante du CRM, données conservées côté serveur, pas d'envoi marketing non sollicité.
+6. Le module Campagnes e-mail déjà présent reste relié à la configuration SMTP existante et demeure séparé du moteur de tâches.
+
+STOCKAGE
+--------
+Les nouvelles tâches sont stockées dans :
+public/vitrine-data/crm/operations.json
+Le fichier est créé automatiquement au premier usage. Ne pas l'écraser lors d'un déploiement. Conserver également tous les fichiers existants de public/vitrine-data/.
+
+INSTALLATION
+------------
+1. Faire une sauvegarde complète du site et de public/vitrine-data/.
+2. Déployer les fichiers du projet, sans remplacer ni supprimer les fichiers de configuration privés du serveur.
+3. Conserver sur le serveur les fichiers privés déjà présents : vitrine-mail-config.php, stripe-config.php (si présent) et toute configuration de production.
+4. Conserver intégralement public/vitrine-data/ : CRM, leads, réservations, boutique, Journal, Grand+ et paiements.
+5. Exécuter « npm ci », puis « npm run build » dans un environnement Node compatible avec le projet. Déployer le contenu de dist/ selon la procédure habituelle du site.
+6. Vérifier la connexion à /admin, puis ouvrir « Cockpit de croissance ».
+7. Vérifier qu'une fiche prospect avec une prochaine action et une date produit une tâche unique.
+8. Vérifier la configuration SMTP et faire un essai d'envoi uniquement vers une adresse de test autorisée.
+
+SÉCURITÉ ET CONFORMITÉ
+----------------------
+- Ne jamais inclure les secrets Stripe/SMTP, les mots de passe administrateur ou les fichiers de données réels dans une archive publique ou un dépôt Git.
+- Les campagnes marketing doivent respecter la base légale applicable, la preuve de consentement lorsqu'elle est requise, les oppositions et les désinscriptions. Ne jamais convertir automatiquement une demande de devis en abonnement marketing.
+- Le score de prospect est une aide à la priorisation, pas une prédiction de vente.
+
+LIMITES À CONNAÎTRE AVANT MISE EN PRODUCTION
+--------------------------------------------
+- Le cockpit crée les tâches automatiquement lors de son chargement. Il ne constitue pas un service cron permanent : pour une exécution en arrière-plan même lorsque l'administration n'est pas ouverte, il faut configurer une tâche planifiée sur l'hébergement et tester son exécution.
+- Les campagnes existantes sont des envois manuels plafonnés à 20 destinataires par campagne. Cette livraison n'active pas de séquences marketing automatiques, de devis/factures, de signature électronique ou de synchronisation comptable.
+- L'intégration en lecture directe des paiements Stripe, des ventes boutique et des abonnements du Journal dans le cockpit financier doit être validée sur les structures de données de production avant d'afficher des revenus consolidés. Les valeurs affichées ici proviennent du pipeline CRM existant.
+- La compilation complète n'a pas pu être confirmée dans l'environnement de préparation : les dossiers de types du node_modules fourni étaient incomplets. Le build doit impérativement être exécuté après npm ci dans l'environnement de déploiement.
+- Aucun système ne peut garantir un nombre de clients ou un chiffre d'affaires. Ce CRM automatise la centralisation, la priorisation et le suivi ; les conversions dépendent notamment du volume et de la qualité des demandes, de l'offre, des prix, de la délivrabilité et du traitement commercial.
+
+AUTOMATISATION EN ARRIÈRE-PLAN (IONOS)
+-------------------------------------
+Un endpoint planifié est fourni : public/crm-automation-cron.php.
+Il centralise en lecture seule les demandes récentes issues des audits, du formulaire de contact, de Grand+ et des réservations, puis crée une tâche de prise en charge unique. Il transforme également les prochaines actions datées en tâches. Il ne contacte pas automatiquement les prospects et n'envoie aucun e-mail marketing.
+
+Activation sécurisée :
+1. Générer un secret long et aléatoire (par exemple avec « openssl rand -hex 32 »).
+2. Ajouter ce secret dans le tableau PHP retourné par public/vitrine-mail-config.php, sous la clé 'crm_cron_token'. Ne jamais publier ce secret.
+3. Dans les tâches planifiées IONOS, configurer un appel POST toutes les 15 minutes vers https://vitrineplus.fr/crm-automation-cron.php avec l'en-tête HTTP « X-CRM-CRON-TOKEN: VOTRE_SECRET ». Exemple de commande :
+   curl -fsS -X POST -H 'X-CRM-CRON-TOKEN: VOTRE_SECRET' https://vitrineplus.fr/crm-automation-cron.php
+4. Vérifier la réponse JSON « success: true », puis vérifier l'apparition de tâches dans le Cockpit de croissance.
+5. En cas de réponse 401, vérifier la clé privée et l'en-tête. En cas de réponse 500, vérifier les droits d'écriture sur public/vitrine-data/crm/.
+
+L'endpoint refuse toute requête sans jeton valide. Ne placez pas le jeton dans une URL, un dépôt Git ou un document public. Le cron ne déclenche aucune campagne ni aucun message sortant.

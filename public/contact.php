@@ -21,41 +21,6 @@ if ($name === '' || $company === '' || !filter_var($email, FILTER_VALIDATE_EMAIL
   exit;
 }
 
-// Enregistrement de la demande dans la source lue par le CRM.
-$dataDir = __DIR__ . '/vitrine-data';
-if (!is_dir($dataDir) && !@mkdir($dataDir, 0750, true) && !is_dir($dataDir)) {
-  http_response_code(500);
-  echo json_encode(['success' => false, 'message' => 'Stockage indisponible']);
-  exit;
-}
-$leadFile = $dataDir . '/contact-leads.json';
-$leadHandle = @fopen($leadFile, 'c+');
-if (!$leadHandle || !flock($leadHandle, LOCK_EX)) {
-  if (is_resource($leadHandle)) fclose($leadHandle);
-  http_response_code(500);
-  echo json_encode(['success' => false, 'message' => 'Enregistrement de la demande impossible']);
-  exit;
-}
-$existing = stream_get_contents($leadHandle);
-$leads = json_decode(is_string($existing) ? $existing : '[]', true);
-if (!is_array($leads)) $leads = [];
-$leads[] = [
-  'id' => bin2hex(random_bytes(12)),
-  'created_at' => date(DATE_ATOM),
-  'name' => $name,
-  'company' => $company,
-  'email' => strtolower($email),
-  'phone' => $phone,
-  'budget' => $budget,
-  'message' => $message,
-];
-rewind($leadHandle);
-ftruncate($leadHandle, 0);
-fwrite($leadHandle, json_encode($leads, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-fflush($leadHandle);
-flock($leadHandle, LOCK_UN);
-fclose($leadHandle);
-
 $subject = 'Nouvelle demande Vitrine+ — ' . $company;
 $body = "Nouvelle demande depuis vitrineplus.fr\n\n"
   . "Nom : $name\nEntreprise : $company\nEmail : $email\nTéléphone : $phone\nBudget : $budget\n\n"

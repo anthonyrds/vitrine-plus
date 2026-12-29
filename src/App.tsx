@@ -12,7 +12,6 @@ import JournalSubscribe from "./pages/JournalSubscribe";
 import { PaymentSuccess, PaymentCancel } from "./pages/PaymentReturn";
 
 const Services = lazy(() => import("./pages/Services"));
-const ServiceSubscriptions = lazy(() => import("./pages/ServiceSubscriptions"));
 const Web = lazy(() => import("./pages/Web"));
 const CreationSiteInternet = lazy(() => import("./pages/CreationSiteInternet"));
 const Maintenance = lazy(() => import("./pages/Maintenance"));
@@ -56,7 +55,6 @@ export default function App() {
           <Route path="/commande" element={<ShopCheckout />} />
           <Route path="/bons-cadeaux" element={<GiftCards />} />
           <Route path="/journal" element={<JournalSubscribe />} />
-          <Route path="/abonnements" element={<ServiceSubscriptions />} />
           <Route path="/paiement-confirme" element={<PaymentSuccess />} />
           <Route path="/paiement-annule" element={<PaymentCancel />} />
           <Route path="/suivi-commande" element={<ShopTracking />} />

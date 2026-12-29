@@ -15,16 +15,6 @@
   </url>
 
   <url>
-    <loc>https://vitrineplus.fr/journal</loc>
-    <priority>0.85</priority>
-  </url>
-
-  <url>
-    <loc>https://vitrineplus.fr/abonnements</loc>
-    <priority>0.85</priority>
-  </url>
-
-  <url>
     <loc>https://vitrineplus.fr/services</loc>
     <priority>0.90</priority>
   </url>

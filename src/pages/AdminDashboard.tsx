@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import AdminCommerce from "../admin/AdminCommerce";
 import JournalDashboard from "../admin/JournalDashboard";
-import RevenueCenter from "../admin/RevenueCenter";
-import AudienceDashboard from "../admin/AudienceDashboard";
+import CrmMarketing from "../admin/CrmMarketing";
+import CrmCommandCenter from "../admin/CrmCommandCenter";
 
 import {
   Activity,
   ArrowLeft,
   BarChart3,
+  Bot,
   CalendarDays,
   Check,
   ChevronRight,
@@ -252,9 +253,6 @@ function sourceLabel(source: string) {
 
     case "contact":
       return "Contact";
-
-    case "stripe":
-      return "Client Stripe";
 
     default:
       return "Manuel";
@@ -567,19 +565,19 @@ export default function AdminDashboard() {
       ShoppingBag,
     ],
     [
+      "marketing",
+      "Campagnes e-mail",
+      Mail,
+    ],
+    [
+      "growth",
+      "Cockpit de croissance",
+      Bot,
+    ],
+    [
       "stats",
-      "Statistiques CRM",
+      "Statistiques",
       BarChart3,
-    ],
-    [
-      "audience",
-      "Audience par page",
-      Activity,
-    ],
-    [
-      "revenue",
-      "Revenus & Stripe",
-      CircleDollarSign,
     ],
     [
       "journal",
@@ -718,12 +716,12 @@ export default function AdminDashboard() {
                       : section ===
                           "stats"
                         ? "Statistiques"
-                        : section === "audience"
-                          ? "Audience par page"
-                          : section === "revenue"
-                            ? "Revenus & abonnements Stripe"
-                            : section === "journal"
+                        : section === "journal"
                           ? "Le Journal Vitrine+"
+                          : section === "marketing"
+                            ? "Campagnes e-mail"
+                            : section === "growth"
+                              ? "Cockpit de croissance"
                           : section ===
                             "calendar"
                           ? "Rendez-vous"
@@ -848,10 +846,10 @@ export default function AdminDashboard() {
             <AdminCommerce />
           ) : section === "journal" ? (
             <JournalDashboard />
-          ) : section === "revenue" ? (
-            <RevenueCenter />
-          ) : section === "audience" ? (
-            <AudienceDashboard />
+          ) : section === "marketing" ? (
+            <CrmMarketing />
+          ) : section === "growth" ? (
+            <CrmCommandCenter />
           ) : (
             <Stats data={data} />
           )}

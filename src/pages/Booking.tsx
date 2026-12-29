@@ -18,7 +18,6 @@ import {
 import { Link } from "react-router-dom";
 
 import SEO from "../components/SEO";
-import { trackConversion } from "../lib/analytics";
 import SectionLabel from "../components/SectionLabel";
 
 type Slot = {
@@ -374,7 +373,6 @@ export default function Booking() {
         );
       }
 
-      trackConversion("booking_submit");
       setConfirmation({
         reference:
           data.reference,

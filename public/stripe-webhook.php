@@ -18,15 +18,7 @@ $type=(string)($event['type']??''); $o=$event['data']['object']??[]; $m=is_array
 $kind=(string)($m['kind']??''); $ref=(string)($m['reference']??''); $now=date(DATE_ATOM);
 if($type==='checkout.session.completed' && (($o['payment_status']??'')==='paid' || ($o['mode']??'')==='subscription')){
  $amount=((int)($o['amount_total']??0))/100;
- if(($o['mode']??'')==='payment') $ledger['payments'][]=['event_id'=>$event['id'],'kind'=>$kind,'reference'=>$ref,'amount'=>$amount,'currency'=>$o['currency']??'eur','status'=>'paid','created'=>$now,'session_id'=>$o['id']??'','payment_intent'=>$o['payment_intent']??'','customer'=>$o['customer']??'','subscription'=>$o['subscription']??''];
- if($kind==='service_payment'){
-   $email=strtolower((string)($o['customer_details']['email']??$o['customer_email']??''));
-   if($email!==''){
-     $crmFile=__DIR__.'/vitrine-data/crm/crm.json'; $crm=is_file($crmFile)?json_decode((string)file_get_contents($crmFile),true):[]; if(!is_array($crm))$crm=[];
-     $crmId='stripe-'.hash('sha256',$email); $crm[$crmId]=array_merge($crm[$crmId]??[],['id'=>$crmId,'source'=>'stripe','created_at'=>$crm[$crmId]['created_at']??$now,'name'=>(string)($o['customer_details']['name']??$email),'email'=>$email,'status'=>'won','offer'=>(string)($m['description']??$m['service_type']??'Prestation Vitrine+'),'estimated_value'=>(float)$amount,'last_contact_at'=>date('Y-m-d'),'notes'=>(string)($crm[$crmId]['notes']??'Client ayant réglé une prestation via Stripe.'),'interactions'=>$crm[$crmId]['interactions']??[]]);
-     $dir=dirname($crmFile); if(!is_dir($dir))@mkdir($dir,0750,true); @file_put_contents($crmFile,json_encode($crm,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),LOCK_EX);
-   }
- }
+ $ledger['payments'][]=['event_id'=>$event['id'],'kind'=>$kind,'reference'=>$ref,'amount'=>$amount,'currency'=>$o['currency']??'eur','status'=>'paid','created'=>$now,'session_id'=>$o['id']??'','payment_intent'=>$o['payment_intent']??'','customer'=>$o['customer']??'','subscription'=>$o['subscription']??''];
  if($kind==='shop_order'||$kind==='gift_card'){
    $shop=readj(SHOP,['orders'=>[],'giftcards'=>[]]);
    $bucket=$kind==='shop_order'?'orders':'giftcards';
@@ -36,15 +28,8 @@ if($type==='checkout.session.completed' && (($o['payment_status']??'')==='paid' 
      $row['paid_at']=$now;$row['stripe_session_id']=$o['id']??'';$row['stripe_payment_intent']=$o['payment_intent']??'';break;
    } unset($row); writej(SHOP,$shop);
  }
- if($kind==='journal_subscription'||$kind==='maintenance_subscription'||$kind==='service_subscription'){
-   $email=strtolower((string)($o['customer_details']['email']??$o['customer_email']??$m['email']??''));
-   $plan=(string)($m['plan']??'journal');
-   $ledger['subscriptions'][]=['kind'=>$kind,'plan'=>$plan,'email'=>$email,'customer_id'=>$o['customer']??'','subscription_id'=>$o['subscription']??'','status'=>'active','amount'=>((int)($o['amount_total']??0))/100,'created_at'=>$now];
-   if($email!=='') {
-     $crmFile=__DIR__.'/vitrine-data/crm/crm.json'; $crm=is_file($crmFile)?json_decode((string)file_get_contents($crmFile),true):[]; if(!is_array($crm))$crm=[];
-     $crmId='stripe-'.hash('sha256',$email); $crm[$crmId]=array_merge($crm[$crmId]??[],['id'=>$crmId,'source'=>'stripe','created_at'=>$crm[$crmId]['created_at']??$now,'name'=>(string)($o['customer_details']['name']??$email),'company'=>(string)($crm[$crmId]['company']??''),'email'=>$email,'phone'=>(string)($o['customer_details']['phone']??''),'status'=>'won','offer'=>$plan,'estimated_value'=>(float)(((int)($o['amount_total']??0))/100),'recurring_value'=>(float)(((int)($o['amount_total']??0))/100),'last_contact_at'=>date('Y-m-d'),'notes'=>(string)($crm[$crmId]['notes']??'Client abonné via Stripe.'),'interactions'=>$crm[$crmId]['interactions']??[]]);
-     $dir=dirname($crmFile); if(!is_dir($dir))@mkdir($dir,0750,true); @file_put_contents($crmFile,json_encode($crm,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),LOCK_EX);
-   }
+ if($kind==='journal_subscription'||$kind==='maintenance_subscription'){
+   $ledger['subscriptions'][]=['kind'=>$kind,'plan'=>$m['plan']??'journal','email'=>strtolower((string)($o['customer_details']['email']??$o['customer_email']??$m['email']??'')),'customer_id'=>$o['customer']??'','subscription_id'=>$o['subscription']??'','status'=>'active','created_at'=>$now];
  }
 }
 if($type==='invoice.paid'||$type==='invoice.payment_failed'){
@@ -58,11 +43,11 @@ if($type==='charge.refunded'){
 }
 $ledger['events'][]=$event['id']; if(count($ledger['events'])>5000)$ledger['events']=array_slice($ledger['events'],-4000);
 writej(LEDGER,$ledger);
-if($kind==='journal_subscription'||$kind==='maintenance_subscription'||$kind==='service_subscription'||$type==='invoice.paid'||$type==='invoice.payment_failed'){
+if($kind==='journal_subscription'||$kind==='maintenance_subscription'||$type==='invoice.paid'||$type==='invoice.payment_failed'){
  $jf=__DIR__.'/vitrine-data/journal/payments.json'; $j=readj($jf,['events'=>[],'payments'=>[],'subscriptions'=>[]]);
  if(!in_array($event['id'],$j['events']??[],true)){
    $j['events'][]=$event['id'];
-   foreach($ledger['payments'] as $paymentRecord){if(($paymentRecord['event_id']??'')===$event['id']){$j['payments'][]=$paymentRecord;break;}}
+   if(isset($ledger['payments'][array_key_last($ledger['payments'])])) $j['payments'][]=$ledger['payments'][array_key_last($ledger['payments'])];
    $j['subscriptions']=$ledger['subscriptions'];
    writej($jf,$j);
  }

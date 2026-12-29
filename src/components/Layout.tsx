@@ -2,13 +2,12 @@ import { Menu, X, ArrowUpRight } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
-import VisitorAnalytics from "./VisitorAnalytics";
 
 const nav: [string, string][] = [
   ["/boutique", "Boutique"],
   ["/creation-site-internet", "Création de site"],
   ["/services", "Services"],
-  ["/journal", "Le Journal"],
+  ["/le-grand-plus", "Le Grand +"],
   ["/solutions", "Nos Tarifs"],
   ["/a-propos", "À propos"],
 ];
@@ -61,7 +60,7 @@ export default function Layout() {
                 to={to}
                 className={({ isActive }) =>
                   `flex items-center gap-2 transition ${
-                    to === "/journal"
+                    to === "/le-grand-plus"
                       ? isActive
                         ? "font-bold text-[#080808]"
                         : "font-bold text-[#b08d4f] hover:text-[#080808]"
@@ -72,7 +71,7 @@ export default function Layout() {
                 }
               >
                 <span>{label}</span>
-                {to === "/journal" && (
+                {to === "/le-grand-plus" && (
                   <span className="rounded-full bg-[#c8a45d]/15 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#9a773d]">
                     Nouveau
                   </span>
@@ -153,11 +152,11 @@ export default function Layout() {
                     className={({ isActive }) =>
                       `flex min-h-12 items-center justify-between rounded-xl px-4 py-3 text-[15px] font-semibold !text-[#080808] transition ${
                         isActive ? "bg-black/[0.06]" : "hover:bg-black/[0.04] active:bg-black/[0.07]"
-                      } ${to === "/journal" ? "!text-[#9a773d]" : ""}`
+                      } ${to === "/le-grand-plus" ? "!text-[#9a773d]" : ""}`
                     }
                   >
                     <span>{label}</span>
-                    {to === "/journal" && (
+                    {to === "/le-grand-plus" && (
                       <span className="rounded-full bg-[#c8a45d]/15 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#9a773d]">
                         Nouveau
                       </span>
@@ -213,7 +212,6 @@ export default function Layout() {
         </div>
       )}
 
-      <VisitorAnalytics />
       <main style={{ transform: "translateZ(0)" }}>
         <Outlet />
       </main>
@@ -241,8 +239,6 @@ export default function Layout() {
             <p className="text-xs font-bold uppercase tracking-[.2em] text-black/35">Vitrine+</p>
             <div className="mt-5 grid gap-3 text-sm font-semibold text-black/60">
               <Link to="/boutique">Boutique Vitrine+</Link>
-              <Link to="/journal">Le Journal Vitrine+</Link>
-              <Link to="/abonnements">Abonnements Vitrine+</Link>
               <Link to="/bons-cadeaux">Bons cadeaux</Link>
               <Link to="/suivi-commande">Suivre ma commande</Link>
               <Link to="/creation-site-internet">Création de site internet</Link>
