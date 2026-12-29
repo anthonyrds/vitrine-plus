@@ -8,7 +8,6 @@ const nav: [string, string][] = [
   ["/creation-site-internet", "Création de site"],
   ["/services", "Services"],
   ["/journal", "Le Journal"],
-  ["/le-grand-plus", "Le Grand +"],
   ["/solutions", "Nos Tarifs"],
   ["/a-propos", "À propos"],
 ];
