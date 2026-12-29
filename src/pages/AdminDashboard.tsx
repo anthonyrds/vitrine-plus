@@ -639,26 +639,29 @@ export default function AdminDashboard() {
             Cockpit commercial
           </div>
 
-          <nav className="mt-3 grid gap-1">
-            {menu.map(
-              ([key, label, Icon]) => (
+          <nav aria-label="Administration" className="mt-5 min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
+            {menu.map(([key, label, Icon], index) => (
+              <div key={key}>
+                {[0, 1, 4, 5, 7, 9, 10].includes(index) && (
+                  <div className={`px-3 pb-2 text-[9px] font-bold uppercase tracking-[0.2em] !text-white/30 ${index === 0 ? "pt-0" : "pt-5"}`}>
+                    {index === 0 ? "Pilotage" : index === 1 ? "Commercial" : index === 4 ? "Fidélisation" : index === 5 ? "E-commerce" : index === 7 ? "Marketing & croissance" : index === 9 ? "Analyse" : "Édition"}
+                  </div>
+                )}
                 <button
-                  key={key}
                   type="button"
-                  onClick={() =>
-                    navigate(key)
-                  }
-                  className={`flex items-center gap-3 rounded-2xl px-3.5 py-3 text-left text-sm font-semibold transition ${
+                  onClick={() => navigate(key)}
+                  aria-current={section === key ? "page" : undefined}
+                  className={`group flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-[13px] font-semibold transition-all ${
                     section === key
-                      ? "!bg-white !text-[#080808]"
-                      : "!text-white/55 hover:!bg-white/5 hover:!text-white"
+                      ? "!bg-[#c8a45d] !text-[#090909] shadow-[0_6px_20px_rgba(200,164,93,.16)]"
+                      : "!text-white/55 hover:!translate-x-0.5 hover:!bg-white/[0.06] hover:!text-white"
                   }`}
                 >
-                  <Icon size={18} />
+                  <Icon size={17} />
                   {label}
                 </button>
-              ),
-            )}
+              </div>
+            ))}
           </nav>
 
           <div className="mt-auto grid gap-2 border-t border-white/10 pt-5">
@@ -693,7 +696,7 @@ export default function AdminDashboard() {
           MAIN
       ========================================================= */}
 
-      <main className="min-h-screen lg:ml-[286px]">
+      <main className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,rgba(200,164,93,.08),transparent_34%),#f7f7f5] lg:ml-[286px]">
         <header className="sticky top-0 z-40 border-b border-black/[0.06] !bg-white/85 backdrop-blur-xl">
           <div className="flex h-[78px] items-center justify-between px-5 sm:px-8 lg:px-10">
             <div className="flex items-center gap-3">
