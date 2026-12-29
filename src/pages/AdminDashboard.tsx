@@ -983,27 +983,37 @@ function Dashboard({
       : 0;
 
   return (
-    <div className="grid gap-8">
-      <div>
-        <div className="text-[10px] font-bold uppercase tracking-[0.28em] !text-[#c8a45d]">
-          Vitrine+ / Commercial
-        </div>
+    <div className="grid gap-7">
+      <section className="relative overflow-hidden rounded-[30px] border border-black/[0.06] bg-white p-6 shadow-[0_16px_50px_rgba(15,15,15,.045)] sm:p-9">
+        <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full border-[36px] border-[#c8a45d]/[0.07]" />
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.24em] !text-[#a17f43]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#c8a45d]" />
+              Vitrine+ / Direction commerciale
+            </div>
 
-        <h1 className="mt-3 text-4xl font-black tracking-[-0.06em] !text-[#080808] sm:text-6xl">
-          Pilotez votre
+        <h1 className="mt-4 max-w-3xl text-4xl font-black leading-[0.98] tracking-[-0.065em] !text-[#090909] sm:text-6xl">
+          La vision claire.
           <br />
-          activité.
+          <span className="!text-[#b18d4f]">L'action maîtrisée.</span>
         </h1>
 
-        <p className="mt-5 max-w-2xl text-base leading-7 !text-black/50">
+        <p className="mt-4 max-w-2xl text-sm leading-7 !text-black/50 sm:text-base">
           Un seul cockpit pour
           suivre vos prospects, vos
           rendez-vous, votre pipeline
           et votre chiffre d'affaires.
         </p>
-      </div>
+          </div>
+          <div className="relative flex flex-wrap gap-2">
+            <button type="button" onClick={() => onNavigate("prospects")} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-black/10 bg-white px-5 text-xs font-bold !text-[#090909] transition hover:border-[#c8a45d] hover:bg-[#fffaf0]"><Users size={15} /> Voir les prospects</button>
+            <button type="button" onClick={() => onNavigate("pipeline")} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#090909] px-5 text-xs font-bold !text-white transition hover:bg-[#c8a45d] hover:!text-[#090909]"><Target size={15} /> Ouvrir le pipeline</button>
+          </div>
+        </div>
+      </section>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           icon={Users}
           label="Prospects actifs"
@@ -1040,7 +1050,7 @@ function Dashboard({
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[1.35fr_.65fr]">
-        <div className="rounded-[30px] border border-black/10 !bg-white p-6 sm:p-8">
+        <div className="rounded-[26px] border border-black/[0.07] !bg-white p-6 shadow-[0_12px_36px_rgba(15,15,15,.035)] sm:p-8">
           <div className="flex items-center justify-between gap-4">
             <div>
               <div className="text-[10px] font-bold uppercase tracking-[0.18em] !text-black/35">
@@ -1085,7 +1095,7 @@ function Dashboard({
           </div>
         </div>
 
-        <div className="rounded-[30px] !bg-[#080808] p-6 !text-white sm:p-8">
+        <div className="rounded-[26px] !bg-[#090909] p-6 !text-white shadow-[0_16px_40px_rgba(0,0,0,.12)] sm:p-8">
           <div className="text-[10px] font-bold uppercase tracking-[0.18em] !text-[#c8a45d]">
             À traiter
           </div>
