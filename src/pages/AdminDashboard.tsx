@@ -4,6 +4,7 @@ import AdminCommerce from "../admin/AdminCommerce";
 import JournalDashboard from "../admin/JournalDashboard";
 import CrmMarketing from "../admin/CrmMarketing";
 import CrmCommandCenter from "../admin/CrmCommandCenter";
+import AudienceDashboard from "../admin/AudienceDashboard";
 
 import {
   Activity,
@@ -576,8 +577,13 @@ export default function AdminDashboard() {
     ],
     [
       "stats",
-      "Statistiques",
+      "Statistiques commerciales",
       BarChart3,
+    ],
+    [
+      "audience",
+      "Audience du site",
+      Activity,
     ],
     [
       "journal",
@@ -716,8 +722,10 @@ export default function AdminDashboard() {
                       : section ===
                           "stats"
                         ? "Statistiques"
-                        : section === "journal"
-                          ? "Le Journal Vitrine+"
+                        : section === "audience"
+                          ? "Audience du site"
+                          : section === "journal"
+                            ? "Le Journal Vitrine+"
                           : section === "marketing"
                             ? "Campagnes e-mail"
                             : section === "growth"
@@ -852,6 +860,8 @@ export default function AdminDashboard() {
             <JournalDashboard />
           ) : section === "marketing" ? (
             <CrmMarketing />
+          ) : section === "audience" ? (
+            <AudienceDashboard />
           ) : section === "growth" ? (
             <CrmCommandCenter />
           ) : (
