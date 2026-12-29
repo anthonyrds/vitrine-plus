@@ -14,7 +14,7 @@ function vp_giftcard_pdf(array $gift): string {
     'Code : '.$code,
     'Beneficiaire : '.$name,
     'Valable jusqu au : '.$expiry,
-    'Valable sur l integralite du site Vitrine+',
+    'Valable sur l\'integralite du site Vitrine+',
     'Presentez ce code lors de votre demande ou commande.',
     'Merci pour votre confiance.',
     'vitrineplus.fr'
@@ -71,7 +71,7 @@ function vp_send_giftcard_email(array $gift,array $config): array {
   $name=htmlspecialchars((string)($gift['name']??''),ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
   $amount=number_format((float)($gift['amount']??0),2,',',' ').' €';
   $code=htmlspecialchars((string)($gift['code']??''),ENT_QUOTES,'UTF-8');$expiry=htmlspecialchars((string)($gift['expires_at']??''),ENT_QUOTES,'UTF-8');
-  $html='<div style="font-family:Arial,sans-serif;color:#111;line-height:1.6"><h1>Votre bon cadeau Vitrine+</h1><p>Bonjour '.$name.',</p><p>Vous trouverez votre bon cadeau de <strong>'.$amount.'</strong> en pièce jointe.</p><p>Code : <strong>'.$code.'</strong><br>Valable jusqu au '.$expiry.'.</p><p>Ce bon est valable sur l integralite du site Vitrine+.</p><p>Vitrine+ · Votre entreprise. En mieux.</p></div>';
+  $html='<div style="font-family:Arial,sans-serif;color:#111;line-height:1.6"><h1>Votre bon cadeau Vitrine+</h1><p>Bonjour '.$name.',</p><p>Vous trouverez votre bon cadeau de <strong>'.$amount.'</strong> en pièce jointe.</p><p>Code : <strong>'.$code.'</strong><br>Valable jusqu au '.$expiry.'.</p><p>Ce bon est valable sur l’intégralité du site Vitrine+.</p><p>Vitrine+ · Votre entreprise. En mieux.</p></div>';
   $pdf=vp_giftcard_pdf($gift);
   $encodedName='=?UTF-8?B?'.base64_encode($fromName).'?=';
   $body='--'.$boundary."\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n".chunk_split(base64_encode($html));
