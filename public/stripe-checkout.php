@@ -66,7 +66,8 @@ if($kind==='shop_order'||$kind==='gift_card'){
  // Service payments are initiated only by an authenticated administrator endpoint.
  reply(['success'=>false,'message'=>'Utilisez le module de règlement sécurisé de l’administration pour les prestations.'],403);
 } else reply(['success'=>false,'message'=>'Type de paiement non pris en charge.'],422);
-$payload=['mode'=>$mode,'line_items'=>$lineItems,'success_url'=>$base.'/paiement-confirme?session_id={CHECKOUT_SESSION_ID}','cancel_url'=>$base.'/paiement-annule','locale'=>'fr','metadata'=>$metadata];
+$successUrl=$kind==='journal_subscription'?$base.'/journal?session_id={CHECKOUT_SESSION_ID}':$base.'/paiement-confirme?session_id={CHECKOUT_SESSION_ID}';
+$payload=['mode'=>$mode,'line_items'=>$lineItems,'success_url'=>$successUrl,'cancel_url'=>$base.'/paiement-annule','locale'=>'fr','metadata'=>$metadata];
 if($email!=='') $payload['customer_email']=$email;
 if($reference!=='') $payload['client_reference_id']=$reference;
 $s=stripe_create($c,$payload,'vp-checkout-'.hash('sha256',$kind.'|'.$reference.'|'.$email.'|'.date('Y-m-d-H')));
