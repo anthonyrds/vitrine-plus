@@ -3,6 +3,7 @@ declare(strict_types=1);
 const CFG=__DIR__.'/stripe-config.php';
 const SHOP=__DIR__.'/vitrine-data/shop/shop.json';
 const LEDGER=__DIR__.'/vitrine-data/stripe/ledger.json';
+require_once __DIR__.'/giftcard-mailer.php';
 function finish(int $s=200): never { http_response_code($s); echo 'ok'; exit; }
 function readj(string $p,array $d=[]): array { if(!is_file($p)) return $d; $x=json_decode((string)file_get_contents($p),true); return is_array($x)?$x:$d; }
 function writej(string $p,array $d): void { $dir=dirname($p); if(!is_dir($dir)&&!mkdir($dir,0750,true)&&!is_dir($dir)) finish(500); $f=fopen($p,'c+'); if(!$f) finish(500); if(!flock($f,LOCK_EX)){fclose($f);finish(500);} ftruncate($f,0); rewind($f); fwrite($f,json_encode($d,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)); fflush($f); flock($f,LOCK_UN); fclose($f); }
@@ -24,7 +25,17 @@ if($type==='checkout.session.completed' && (($o['payment_status']??'')==='paid' 
    $bucket=$kind==='shop_order'?'orders':'giftcards';
    foreach($shop[$bucket]??[] as &$row) if(($row['reference']??'')===$ref){
      if($kind==='shop_order'){$row['payment_status']='paid';$row['status']='processing';}
-     else {$row['status']='paid_to_issue';}
+     else {
+       $row['paid_at']=$now;
+       vp_issue_giftcard($row);
+       $mailConfigPath=__DIR__.'/vitrine-mail-config.php';
+       $mailConfig=is_file($mailConfigPath)?require $mailConfigPath:[];
+       [$mailSent,$mailMessage]=vp_send_giftcard_email($row,is_array($mailConfig)?$mailConfig:[]);
+       $row['email_sent']=$mailSent;
+       $row['email_last_attempt_at']=$now;
+       $row['email_last_error']=$mailSent?'':$mailMessage;
+       $row['email_sent_at']=$mailSent?$now:($row['email_sent_at']??'');
+     }
      $row['paid_at']=$now;$row['stripe_session_id']=$o['id']??'';$row['stripe_payment_intent']=$o['payment_intent']??'';break;
    } unset($row); writej(SHOP,$shop);
  }
