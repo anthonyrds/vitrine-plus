@@ -5,6 +5,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 const SHOP_DIR = __DIR__ . '/vitrine-data/shop';
 const SHOP_FILE = SHOP_DIR . '/shop.json';
 const SHOP_CONFIG = __DIR__ . '/vitrine-mail-config.php';
+require_once __DIR__ . '/giftcard-mailer.php';
 
 function reply(array $data, int $status=200): never {
   http_response_code($status);
@@ -347,17 +348,20 @@ if ($action==='settings_save') {
     'shipping_note'=>clean_text($s['shipping_note']??'',1000),'cgv_version'=>'stripe-2026-12'
   ]; save_shop($shop); reply(['success'=>true]);
 }
-if ($action==='giftcard_issue' || $action==='giftcard_resend') {
+if ($action==='giftcard_issue' || $action==='giftcard_resend' || $action==='giftcard_manual_issue') {
   $id=clean_text($input['id']??'',80);
+  if($action==='giftcard_manual_issue'){
+    $manualName=clean_text($input['name']??'',160);
+    $manualEmail=strtolower(clean_text($input['email']??'',254));
+    $manualAmount=(float)($input['amount']??0);
+    if($manualName===''||!valid_email($manualEmail)||$manualAmount<25||$manualAmount>2000)reply(['success'=>false,'message'=>'Nom, e-mail valide et montant entre 25 € et 2 000 € obligatoires.'],422);
+    $id=bin2hex(random_bytes(12));
+    $shop['giftcards'][]=['id'=>$id,'reference'=>make_ref('GC'),'created_at'=>date(DATE_ATOM),'name'=>$manualName,'email'=>$manualEmail,'amount'=>round($manualAmount,2),'status'=>'awaiting_payment','code'=>'','expires_at'=>'','email_sent'=>false,'manual'=>true];
+  }
   $found=false;
   foreach($shop['giftcards'] as &$g) if(($g['id']??'')===$id) {
     $found=true;
-    if (($action==='giftcard_issue') && ($g['status']??'')!=='issued') {
-      $g['status']='issued';
-      $g['code']='VPLUS-'.strtoupper(bin2hex(random_bytes(4)));
-      $g['expires_at']=(new DateTimeImmutable('now'))->modify('+6 months')->format('Y-m-d');
-      $g['issued_at']=date(DATE_ATOM);
-    }
+    if (in_array($action,['giftcard_issue','giftcard_manual_issue'],true) && ($g['status']??'')!=='issued') vp_issue_giftcard($g);
     if (($g['status']??'')!=='issued' || empty($g['code'])) {
       unset($g); reply(['success'=>false,'message'=>'Le bon cadeau doit d’abord être émis.'],409);
     }
@@ -365,9 +369,7 @@ if ($action==='giftcard_issue' || $action==='giftcard_resend') {
       $g['email_sent']=false; save_shop($shop); unset($g);
       reply(['success'=>false,'message'=>'L’adresse e-mail du bénéficiaire est invalide. Le bon reste enregistré dans l’administration.'],422);
     }
-    $subject='Votre bon cadeau Vitrine+';
-    $body='<p>Bonjour '.htmlspecialchars((string)$g['name'],ENT_QUOTES,'UTF-8').',</p><p>Votre bon cadeau Vitrine+ de <strong>'.number_format((float)$g['amount'],2,',',' ').' €</strong> est disponible.</p><p>Code : <strong>'.htmlspecialchars((string)$g['code'],ENT_QUOTES,'UTF-8').'</strong><br>Valable jusqu’au '.htmlspecialchars((string)$g['expires_at'],ENT_QUOTES,'UTF-8').'.</p><p>Merci pour votre confiance,<br>Vitrine+</p>';
-    [$mailOk,$mailMessage]=smtp_send_html((string)$g['email'],$subject,$body,config_data());
+    [$mailOk,$mailMessage]=vp_send_giftcard_email($g,config_data());
     $g['email_sent']=$mailOk;
     $g['email_last_attempt_at']=date(DATE_ATOM);
     $g['email_last_error']=$mailOk?'':$mailMessage;
