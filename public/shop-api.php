@@ -299,8 +299,21 @@ if ($action==='order_create') {
     'items'=>$lines,'subtotal'=>round($subtotal,2),'giftcard_code'=>$giftCode,'giftcard_id'=>$giftcardId,'giftcard_discount'=>$giftDiscount,'shipping'=>0,'total'=>$total,
     'note'=>clean_text($input['note']??'',1500)
   ];
+  if($total<=0){
+    $order['payment_status']='paid';$order['status']='processing';$order['paid_at']=date(DATE_ATOM);$order['paid_by_giftcard']=true;
+    if($giftcardId!==''){
+      foreach($shop['giftcards'] as &$gift){
+        if(($gift['id']??'')!==$giftcardId)continue;
+        $balance=isset($gift['remaining_balance'])?(float)$gift['remaining_balance']:(float)($gift['amount']??0);
+        $balance=max(0,round($balance-$giftDiscount,2));$gift['remaining_balance']=$balance;
+        $gift['last_used_at']=date(DATE_ATOM);$gift['last_order_reference']=$ref;
+        unset($gift['reserved_by'],$gift['reserved_until']);if($balance<=0)$gift['status']='redeemed';break;
+      }
+      unset($gift);
+    }
+  }
   $shop['orders'][]=$order; save_shop($shop);
-  reply(['success'=>true,'reference'=>$ref,'total'=>$total,'giftcard_discount'=>$giftDiscount,'confirmation_email_sent'=>false,'email_message'=>'Commande créée. Redirection vers le paiement sécurisé.'],201);
+  reply(['success'=>true,'reference'=>$ref,'total'=>$total,'giftcard_discount'=>$giftDiscount,'paid_by_giftcard'=>$total<=0,'confirmation_email_sent'=>false,'email_message'=>$total<=0?'Commande réglée intégralement avec le bon cadeau.':'Commande créée. Redirection vers le paiement sécurisé.'],201);
 }
 if ($action==='giftcard_order') {
   $name=clean_text($input['name']??'',160); $email=strtolower(clean_text($input['email']??'',254)); $amount=(float)($input['amount']??0);
