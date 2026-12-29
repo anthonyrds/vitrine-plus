@@ -88,7 +88,7 @@ if($action==='logout' && $method==='POST') {
 if($action==='download' && $method==='GET') {
   if(!jr_unlocked()) { http_response_code(423); exit('Cette édition sera disponible le 31 janvier 2027 à 23 h 59.'); }
   if(!jr_is_subscriber()) { http_response_code(403); exit('Abonnement Journal actif requis.'); }
-  $file=__DIR__.'/journal/private/fevrier-2027-complet.pdf';
+  $file=__DIR__.'/journal/issues/private/journal-vitrine-plus-numero-2-fevrier-2027-complet.pdf';
   if(!is_file($file)) { http_response_code(404); exit('Édition introuvable.'); }
   header('Content-Type: application/pdf');
   header('Content-Disposition: inline; filename="Journal-Vitrine-Plus-Fevrier-2027.pdf"');
@@ -102,11 +102,11 @@ if($action==='manifest' && $method==='GET') {
     try { $subscriber=jr_is_subscriber(); } catch(Throwable $e) { $subscriber=false; }
   }
   jr_reply(['success'=>true,'timezone'=>VP_JOURNAL_TZ,'unlock_at'=>'2027-01-31T23:59:00+01:00','issue_1'=>[
-    'title'=>'Le Journal Vitrine+ — N°1','month'=>'Janvier 2027','access'=>'free','pdf_url'=>'/journal/issues/janvier-2027.pdf','pages'=>36
+    'title'=>'Le Journal Vitrine+ — N°1','month'=>'Janvier 2027','access'=>'free','pdf_url'=>'/journal/issues/journal-vitrine-plus-numero-1-janvier-2027-complet.pdf','pages'=>36
   ],'issue_2'=>[
     'title'=>'Le Journal Vitrine+ — N°2','month'=>'Février 2027','free_percent'=>25,'locked_until'=>'2027-01-31T23:59:00+01:00',
-    'unlocked'=>$unlocked,'subscriber_access'=>$subscriber,'preview_pdf'=>'/journal/issues/fevrier-2027-apercu.pdf',
-    'full_download'=>$unlocked&&$subscriber?'/journal-reader.php?action=download':null,'total_pages'=>13,'preview_pages'=>4
+    'unlocked'=>$unlocked,'subscriber_access'=>$subscriber,'preview_pdf'=>'/journal/issues/journal-vitrine-plus-numero-2-fevrier-2027-gratuit-25.pdf',
+    'full_download'=>$unlocked&&$subscriber?'/journal-reader.php?action=download':null,'total_pages'=>36,'preview_pages'=>9
   ]]);
 }
 jr_reply(['success'=>false,'message'=>'Action inconnue.'],404);

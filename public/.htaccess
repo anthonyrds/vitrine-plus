@@ -9,6 +9,7 @@ RewriteBase /
 
 RewriteRule ^\.data(?:/|$) - [F,L]
 RewriteRule ^vitrine-data(?:/|$) - [F,L]
+RewriteRule ^journal/issues/private(?:/|$) - [F,L]
 
 # ============================================================
 # PROTECTION DE LA CONFIGURATION SMTP
